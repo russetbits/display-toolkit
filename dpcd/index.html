@@ -232,8 +232,13 @@ function doParse(){
       }
     }
     var nm="";
-    for(var i=0;i<6;i++){ var c=g(a+3+i); if(c==null||c===0) break; if(c>=0x20&&c<0x7f) nm+=String.fromCharCode(c); }
-    if(nm) add("设备标识（"+DEV[a]+"）", esc(nm), p5(a+3));
+    var stop=false;
+    for(var i=0;i<6;i++){
+      var c=g(a+3+i); if(c==null||c===0) break;
+      if(c<0x20||c>=0x7f){ stop=true; break; }
+      nm+=String.fromCharCode(c);
+    }
+    if(nm) add("设备标识（"+DEV[a]+"）", esc(nm)+(stop?'　<span class="badge b-warn">后续字节非 ASCII，已在此停止</span>':''), p5(a+3));
     if(g(a+9)!=null) add("硬件版本（"+DEV[a]+"）", (g(a+9)>>4)+"."+String(g(a+9)&0x0F)+"（主.次）", p5(a+9));
     var fwm=g(a+10), fvn=g(a+11);
     if(fwm!=null||fvn!=null){
@@ -241,8 +246,12 @@ function doParse(){
       add("固件/软件版本（"+DEV[a]+"）", fwtxt, p5(fwm!=null?(a+10):(a+11)));
     }
   });
-  var SB=0; for(var ad in BY){ if(+ad>=0x1000&&+ad<0x1800) SB++; }
-  if(SB) add("Sideband 消息缓冲", SB+" 字节落在 01000h-017FFh（DOWN_REQ/UP_REP/DOWN_REP/UP_REQ）", "01000");
+  var SBW=0, SBR=0;
+  for(var ad in BY){
+    var v=+ad;
+    if(v>=0x1000&&v<0x1400) SBW++; else if(v>=0x1400&&v<0x1800) SBR++;
+  }
+  if(SBW||SBR) add("Sideband 消息缓冲", "上游只写区 DOWN_REQ/UP_REP "+SBW+" 字节　·　下游写入待读区 DOWN_REP/UP_REQ "+SBR+" 字节", "01000");
   // Panel Replay / PR 状态（02020h-02024h）
   if(g(0x2020)!=null){var v=g(0x2020),on=[];
     if(v&1)on.push("活动画面 CRC 校验失败");
@@ -251,8 +260,9 @@ function doParse(){
     if(v&8)on.push("自适应同步 SDP 缺失且未禁用");
     add("面板重放错误状态", on.length?on.join("、"):'<span class="badge b-ok">无错误</span>', "02020");}
   if(g(0x2022)!=null){var v=g(0x2022),pr=v&0x07,fl=(v>>3)&3;
-    var prname=["禁用或未激活","进入（画面捕获进 RFB）","活动（从 RFB 显示）","保留","保留","保留","保留","设备内部错误"][pr];
-    add("面板重放状态", prname+(pr===7?'　<span class="badge b-warn">需源端关闭 PR 功能</span>':''), "02022");
+    var prname=["禁用或未激活","进入（画面捕获进 RFB）","活动（从 RFB 显示）","保留值","保留值","保留值","保留值","设备内部错误"][pr];
+    var warn=pr===7?'　<span class="badge b-warn">需源端关闭 PR 功能</span>':(pr>=3&&pr<=6?'　<span class="badge b-warn">保留值 '+pr+'b</span>':'');
+    add("面板重放状态", prname+warn, "02022");
     if(v&(1<<5)) add("帧锁定状态", ["已与源端锁定","正以 VTotal 目标滑行","已获准自控帧率","正在重新锁定"][fl]||"未定义", "02022");
     else add("帧锁定状态", '<span class="badge b-warn">状态位无效</span>', "02022");}
   if(g(0x2024)!=null){var v=g(0x2024);
@@ -263,7 +273,7 @@ function doParse(){
     var ce=[]; if(bl(0x3000,0))ce.push("CEC Tunneling"); if(bl(0x3000,1))ce.push("CEC 监听"); if(bl(0x3000,2))ce.push("可处理多个逻辑地址");
     add("协议转换器 CEC 能力", ce.length?ce.join("、"):'<span class="badge b-no">不支持</span>', "03000");
   }
-  if(g(0x3004)!=null){
+  if(g(0x3004)!=null && (g(0x3000)==null || bl(0x3000,0))){
     var cf=[]; if(bl(0x3004,0))cf.push("RX 消息有效"); if(bl(0x3004,1))cf.push("RX 溢出");
     if(bl(0x3004,4))cf.push("TX 已发送"); if(bl(0x3004,5))cf.push("线路错误");
     if(bl(0x3004,6))cf.push("地址 NACK"); if(bl(0x3004,7))cf.push("数据 NACK");
@@ -282,26 +292,39 @@ function doParse(){
   if(g(0x3036)!=null){
     var hc=g(0x3036);
     if(hc&1){
-      var fbw=[["9",1],["18",2],["24",3],["32",4],["40",5],["48",6]].filter(function(x){return hc&(1<<x[1]);}).map(function(x){return x[0]+" G";});
-      add("HDMI 链路配置", "模式 FRL　"+(bl(0x3036,7)?'<span class="badge b-ok">FRL 训练完成</span>':'<span class="badge b-warn">FRL 训练未完成</span>')+"　·　已训练带宽 "+(fbw.length?fbw.join(" / "):"未上报"), "03036");
+      var done=bl(0x3036,7);
+      var fbw=done?[["9",1],["18",2],["24",3],["32",4],["40",5],["48",6]].filter(function(x){return hc&(1<<x[1]);}).map(function(x){return x[0]+" G";}):[];
+      var bwTxt=done?("　·　已训练带宽 "+(fbw.length?fbw.join(" / "):'<span class="badge b-warn">掩码全为 0</span>')):"　·　训练未完成，不解读带宽掩码";
+      add("HDMI 链路配置", "模式 FRL　"+(done?'<span class="badge b-ok">FRL 训练完成</span>':'<span class="badge b-warn">FRL 训练未完成</span>')+bwTxt, "03036");
     } else {
       add("HDMI 链路配置", '模式 TMDS（不经 FRL，不解读 bit7 与带宽掩码）', "03036");
+    }
+  }
+  // FRL 模式下每个 lane 的下游错误计数区间（03037h-0303Ah）
+  if(g(0x3036)==null || (g(0x3036)&1)){
+    for(var ln=0;ln<4;ln++){
+      var r=0x3037+ln, v=g(r); if(v==null) continue;
+      var c3=v&0x07;
+      var txt=c3===1?"超过 3 个错误":c3===2?"超过 10 个错误":c3===4?"超过 100 个错误":c3===0?"未上报":"保留值 "+c3+"b";
+      add("下游 FRL 错误 Lane"+ln, c3?('<span class="badge b-warn">'+txt+'</span>'):'<span class="badge b-ok">未上报</span>', p5(r));
     }
   }
   if(g(0x303B)!=null) add("HDMI 发送端状态", "link "+(bl(0x303B,0)?"active":"inactive")+"　"+(bl(0x303B,1)?"ready":"not-ready"), "0303B");
   if(g(0x305A)!=null){
     var v1=g(0x305A), fl=[];
-    if(v1&0x20)fl.push("FRL 模式已启用"); if(v1&0x08)fl.push("源控制模式");
-    if(v1&0x10)fl.push("并发链路建立");
-    var bw=["未指定","9 Gbps","18 Gbps","24 Gbps","32 Gbps","40 Gbps","48 Gbps","保留值"][v1&0x07];
-    if(v1&0x40)fl.push("HDMI 发送端状态上报为 IRQ_HPD");
-    if(v1&0x80)fl.push("HDMI 链路已使能");
-    add("FRL 链路配置 1", (fl.length?fl.join("、"):'<span class="badge b-no">未置任何模式位</span>')+"　·　最大带宽档位 "+bw, "0305A");
+    var bwIdx=v1&0x07;
+    var bw=["未指定","9 Gbps","18 Gbps","24 Gbps","32 Gbps","40 Gbps","48 Gbps","保留值"][bwIdx];
+    fl.push((v1&0x80)?"HDMI 链路已使能":'HDMI 链路未使能<span class="badge b-no">关闭</span>');
+    if(v1&0x20)fl.push("FRL 模式已启用"); else fl.push("FRL 模式未启用");
+    if(v1&0x08)fl.push("源控制模式"); if(v1&0x10)fl.push("并发链路建立");
+    if(v1&0x40)fl.push("发送端状态上报为 IRQ_HPD");
+    var bwHtml=(v1&0x20)?("　·　请求带宽档位 "+(bwIdx===7?'<span class="badge b-warn">保留值 111b</span>':bw)):"　·　未启用 FRL，不解读带宽档位";
+    add("FRL 链路配置 1", fl.join("、")+bwHtml, "0305A");
   }
-  if(g(0x305B)!=null){
+  if(g(0x305B)!=null && (g(0x305A)==null || (g(0x305A)&0x20))){
     var v2=g(0x305B), mb=[];
     [["9",0],["18",1],["24",2],["32",3],["40",4],["48",5]].forEach(function(x){ if(v2&(1<<x[1])) mb.push(x[0]+" G"); });
-    add("FRL 链路配置 2", "允许的编码带宽掩码 "+(mb.length?mb.join(" / "):"无")+"　·　bit6 训练控制 "+((v2&0x40)?"已置起":"未置起"), "0305B");
+    add("FRL 链路配置 2", "允许训练带宽掩码 "+(mb.length?mb.join(" / "):'<span class="badge b-warn">掩码全为 0</span>')+"　·　训练方式 "+((v2&0x40)?"Extended":"Normal"), "0305B");
   }
   // RX Lane Margining（02300h / 0230Ch）
   if(g(0x2300)!=null){
@@ -312,7 +335,7 @@ function doParse(){
       mg.push(["","仅硬件模式","仅软件模式","硬件与软件模式"][modes]);
       if(bl(0x2300,2))mg.push("多 lane 同时测量");
       var ivm=(g(0x2300)>>3)&0x03;
-      mg.push(["电压余量返回高低最小值","电压余量只返回高或低其中一个","同时返回高低电压余量","[4:3]=11b 保留值"][ivm]);
+      mg.push(ivm===3?'<span class="badge b-warn">[4:3]=11b 保留值</span>':["电压余量返回高低最小值","电压余量只返回高或低其中一个","同时返回高低电压余量"][ivm]);
       if(bl(0x2300,5))mg.push("支持时间余量");
       if(bl(0x2300,6))mg.push("破坏性时间余量");
       if(bl(0x2300,7))mg.push("全速率测量");
