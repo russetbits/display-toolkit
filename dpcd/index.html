@@ -194,6 +194,136 @@ function doParse(){
   if(g(0x204)!=null) add("INTERLANE_ALIGN_DONE", yn(bl(0x204,0),"完成","未完成"), "00204");
   if(g(0x205)!=null) add("接收端口同步", "port0 "+(bl(0x205,0)?'<span class="badge b-ok">in sync</span>':'<span class="badge b-warn">out of sync</span>')+"　port1 "+(bl(0x205,1)?'<span class="badge b-ok">in sync</span>':'<span class="badge b-warn">out of sync</span>'), "00205");
 
+  // DPRX Event Status Indicator（02002h 起）：ESI 版状态寄存器与中断向量
+  function p5(n){ var s=n.toString(16).toUpperCase(); return "00000".slice(s.length)+s; }
+  if(g(0x2002)!=null){
+    var sc=((g(0x2002)>>7)<<6)|(g(0x2002)&0x3F);
+    add("SINK_COUNT_ESI", sc+(bl(0x2002,6)?'　<span class="badge b-ok">CP_READY</span>':''), "02002");
+  }
+  var IV={0x2003:["RESERVED","AUTOMATED_TEST_REQUEST","CP_IRQ","MCCS_IRQ","DOWN_REP_MSG_RDY","UP_REQ_MSG_RDY","SINK_SPECIFIC_IRQ","RESERVED"],
+          0x2004:["RX_GTC_PRIMARY_REQ","LOCK_ACQ_REQUEST","CEC_IRQ","PANEL_REPLAY_ERR","DSC_ERROR","RESERVED","RESERVED","RESERVED"],
+          0x2005:["RX_CAP_CHANGED","LINK_STATUS_CHANGED","STREAM_STATUS_CHANGED","HDMI_LINK_STATUS_CHANGED","CONNECTED_OFF_REQUEST","DP_TUNNELING_IRQ","RESERVED","RESERVED"]};
+  Object.keys(IV).forEach(function(k){
+    var a=Number(k), v=g(a); if(v==null) return;
+    var on=[]; for(var i=0;i<8;i++){ if((v>>i)&1 && IV[a][i]!=="RESERVED") on.push(IV[a][i]); }
+    add("中断向量 "+p5(a)+"h", on.length?on.join("、"):'<span class="badge b-no">无事件</span>', p5(a));
+  });
+  if(g(0x200B)!=null){
+    var al=[]; if(bl(0x200B,0))al.push("AUX 唤醒锁定超时"); if(bl(0x200B,1))al.push("ARP 刷新请求");
+    if(bl(0x200B,2))al.push("AUX-less 锁定超时"); if(bl(0x200B,3))al.push("检测到 ML_PHY_SLEEP");
+    add("ALPM/ARP 状态", al.length?al.join("、"):'<span class="badge b-no">无</span>', "0200B");
+  }
+  if(g(0x2011)!=null){
+    var ds=[]; if(bl(0x2011,0))ds.push("RC 缓冲下溢"); if(bl(0x2011,1))ds.push("RC 缓冲上溢"); if(bl(0x2011,2))ds.push("chunk 长度错误");
+    add("接收端 DSC 状态", ds.length?('<span class="badge b-warn">'+ds.join("、")+'</span>'):'<span class="badge b-ok">无错误</span>', "02011");
+  }
+  // Device-specific（00300h/00400h/00500h）：IEEE OUI、设备名与版本
+  var DEV={0x300:"源设备",0x400:"Sink 设备",0x500:"Branch 设备"};
+  Object.keys(DEV).forEach(function(k){
+    var a=Number(k);
+    var b0=g(a), b1=g(a+1), b2=g(a+2);
+    if(b0!=null||b1!=null||b2!=null){
+      if(b0!=null&&b1!=null&&b2!=null){
+        var s=[b0,b1,b2].map(function(x){return ("0"+x.toString(16).toUpperCase()).slice(-2);}).join("-");
+        var note=s==="00-00-00"?'　<span class="badge b-warn">'+(a===0x300?"未写入":"设备未提供（读回全 0）")+'</span>':'';
+        add("IEEE OUI（"+DEV[a]+"）", s+note, p5(a));
+      } else {
+        add("IEEE OUI（"+DEV[a]+"）", '<span class="badge b-warn">dump 中该 OUI 字节不全，不做补零猜测</span>', p5(a));
+      }
+    }
+    var nm="";
+    for(var i=0;i<6;i++){ var c=g(a+3+i); if(c==null||c===0) break; if(c>=0x20&&c<0x7f) nm+=String.fromCharCode(c); }
+    if(nm) add("设备标识（"+DEV[a]+"）", esc(nm), p5(a+3));
+    if(g(a+9)!=null) add("硬件版本（"+DEV[a]+"）", (g(a+9)>>4)+"."+String(g(a+9)&0x0F)+"（主.次）", p5(a+9));
+    var fwm=g(a+10), fvn=g(a+11);
+    if(fwm!=null||fvn!=null){
+      var fwtxt=fwm!=null&&fvn!=null?(fwm+"."+fvn+"（主.次）"):(fwm!=null?(String(fwm)+"（仅主版本，次版本未给出）"):("仅次版本 "+fvn+"，主版本未给出"));
+      add("固件/软件版本（"+DEV[a]+"）", fwtxt, p5(fwm!=null?(a+10):(a+11)));
+    }
+  });
+  var SB=0; for(var ad in BY){ if(+ad>=0x1000&&+ad<0x1800) SB++; }
+  if(SB) add("Sideband 消息缓冲", SB+" 字节落在 01000h-017FFh（DOWN_REQ/UP_REP/DOWN_REP/UP_REQ）", "01000");
+  // Panel Replay / PR 状态（02020h-02024h）
+  if(g(0x2020)!=null){var v=g(0x2020),on=[];
+    if(v&1)on.push("活动画面 CRC 校验失败");
+    if(v&2)on.push("参考帧缓冲区存储错误");
+    if(v&4)on.push("PR 用 VSC SDP 不可纠正错误");
+    if(v&8)on.push("自适应同步 SDP 缺失且未禁用");
+    add("面板重放错误状态", on.length?on.join("、"):'<span class="badge b-ok">无错误</span>', "02020");}
+  if(g(0x2022)!=null){var v=g(0x2022),pr=v&0x07,fl=(v>>3)&3;
+    var prname=["禁用或未激活","进入（画面捕获进 RFB）","活动（从 RFB 显示）","保留","保留","保留","保留","设备内部错误"][pr];
+    add("面板重放状态", prname+(pr===7?'　<span class="badge b-warn">需源端关闭 PR 功能</span>':''), "02022");
+    if(v&(1<<5)) add("帧锁定状态", ["已与源端锁定","正以 VTotal 目标滑行","已获准自控帧率","正在重新锁定"][fl]||"未定义", "02022");
+    else add("帧锁定状态", '<span class="badge b-warn">状态位无效</span>', "02022");}
+  if(g(0x2024)!=null){var v=g(0x2024);
+    add("最近 PR VSC SDP 回显", "PR State "+(v&1)+"　·　CRC "+((v>>2)&1?"有效":"无效")+"　·　SU 坐标 "+((v>>3)&1?"有效":"无效"), "02024");}
+
+  // Protocol Converter Extension（03000h-030FFh）
+  if(g(0x3000)!=null){
+    var ce=[]; if(bl(0x3000,0))ce.push("CEC Tunneling"); if(bl(0x3000,1))ce.push("CEC 监听"); if(bl(0x3000,2))ce.push("可处理多个逻辑地址");
+    add("协议转换器 CEC 能力", ce.length?ce.join("、"):'<span class="badge b-no">不支持</span>', "03000");
+  }
+  if(g(0x3004)!=null){
+    var cf=[]; if(bl(0x3004,0))cf.push("RX 消息有效"); if(bl(0x3004,1))cf.push("RX 溢出");
+    if(bl(0x3004,4))cf.push("TX 已发送"); if(bl(0x3004,5))cf.push("线路错误");
+    if(bl(0x3004,6))cf.push("地址 NACK"); if(bl(0x3004,7))cf.push("数据 NACK");
+    add("CEC Tunneling 标志", cf.length?cf.join("、"):'<span class="badge b-no">无</span>', "03004");
+  }
+  // 下游 TMDS 错误仅在转换器声明支持上报（03030h[0]）且当前为 TMDS 模式（03036h[0]=0）时解读
+  if(g(0x3030)==null || bl(0x3030,0)){
+    if(g(0x3036)==null || !(g(0x3036)&1)){
+      for(var ch=0;ch<3;ch++){
+        var r=0x3031+ch, v=g(r); if(v==null) continue;
+        var lvl=(v&4)?"超过 100 次":(v&2)?"超过 10 次":(v&1)?"超过 3 次":"未超限";
+        add("下游 HDMI TMDS CH"+ch+" 错误", (v&7)?('<span class="badge b-warn">'+lvl+'</span>'):'<span class="badge b-ok">无</span>', p5(r));
+      }
+    }
+  }
+  if(g(0x3036)!=null){
+    var hc=g(0x3036);
+    if(hc&1){
+      var fbw=[["9",1],["18",2],["24",3],["32",4],["40",5],["48",6]].filter(function(x){return hc&(1<<x[1]);}).map(function(x){return x[0]+" G";});
+      add("HDMI 链路配置", "模式 FRL　"+(bl(0x3036,7)?'<span class="badge b-ok">FRL 训练完成</span>':'<span class="badge b-warn">FRL 训练未完成</span>')+"　·　已训练带宽 "+(fbw.length?fbw.join(" / "):"未上报"), "03036");
+    } else {
+      add("HDMI 链路配置", '模式 TMDS（不经 FRL，不解读 bit7 与带宽掩码）', "03036");
+    }
+  }
+  if(g(0x303B)!=null) add("HDMI 发送端状态", "link "+(bl(0x303B,0)?"active":"inactive")+"　"+(bl(0x303B,1)?"ready":"not-ready"), "0303B");
+  if(g(0x305A)!=null){
+    var v1=g(0x305A), fl=[];
+    if(v1&0x20)fl.push("FRL 模式已启用"); if(v1&0x08)fl.push("源控制模式");
+    if(v1&0x10)fl.push("并发链路建立");
+    var bw=["未指定","9 Gbps","18 Gbps","24 Gbps","32 Gbps","40 Gbps","48 Gbps","保留值"][v1&0x07];
+    if(v1&0x40)fl.push("HDMI 发送端状态上报为 IRQ_HPD");
+    if(v1&0x80)fl.push("HDMI 链路已使能");
+    add("FRL 链路配置 1", (fl.length?fl.join("、"):'<span class="badge b-no">未置任何模式位</span>')+"　·　最大带宽档位 "+bw, "0305A");
+  }
+  if(g(0x305B)!=null){
+    var v2=g(0x305B), mb=[];
+    [["9",0],["18",1],["24",2],["32",3],["40",4],["48",5]].forEach(function(x){ if(v2&(1<<x[1])) mb.push(x[0]+" G"); });
+    add("FRL 链路配置 2", "允许的编码带宽掩码 "+(mb.length?mb.join(" / "):"无")+"　·　bit6 训练控制 "+((v2&0x40)?"已置起":"未置起"), "0305B");
+  }
+  // RX Lane Margining（02300h / 0230Ch）
+  if(g(0x2300)!=null){
+    var modes=g(0x2300)&0x03, mg=[];
+    if(modes===0){
+      add("余量测量能力", '<span class="badge b-no">modes=00b（保留值），未启用余量测量</span>', "02300");
+    } else {
+      mg.push(["","仅硬件模式","仅软件模式","硬件与软件模式"][modes]);
+      if(bl(0x2300,2))mg.push("多 lane 同时测量");
+      var ivm=(g(0x2300)>>3)&0x03;
+      mg.push(["电压余量返回高低最小值","电压余量只返回高或低其中一个","同时返回高低电压余量","[4:3]=11b 保留值"][ivm]);
+      if(bl(0x2300,5))mg.push("支持时间余量");
+      if(bl(0x2300,6))mg.push("破坏性时间余量");
+      if(bl(0x2300,7))mg.push("全速率测量");
+      add("余量测量能力", mg.join("、"), "02300");
+    }
+  }
+  if(g(0x230C)!=null && (g(0x2300)==null || (g(0x2300)&0x03))){
+    var st=["无测试进行中（可发起新测量）","正在执行所请求的测量","已完成且无错误（结果有效）","已完成但存在错误"][g(0x230C)&3]||"未定义";
+    add("余量测量状态", (g(0x230C)&3)===2?('<span class="badge b-ok">'+st+'</span>'):((g(0x230C)&3)===3?('<span class="badge b-warn">'+st+'</span>'):st), "0230C");
+  }
+
   var html='';
   // 顶部两个大卡：版本/链路带宽
   var top=[];

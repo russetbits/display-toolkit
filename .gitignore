@@ -23,3 +23,6 @@ node_modules/
 
 # AI 助手本地记忆目录（不应入库）
 .mnemon/
+
+# 本地临时目录（不入库）
+.tmp
