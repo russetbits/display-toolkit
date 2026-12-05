@@ -2,7 +2,7 @@
 <html lang="zh">
 <head>
 <meta charset="utf-8">
-<title>EDID 数据库查询</title>
+<title data-i18n="title">EDID 数据库查询</title>
 <link rel="icon" href="data:,">
 <style>
 :root{--bg:#f7f8fa;--card:#fff;--bd:#d8dce3;--tx:#1f2733;--mut:#6b7686;--acc:#1a63c9;--ok:#1a7f37;--bad:#c0392b}
@@ -93,50 +93,50 @@ header .nav a.cur:hover{text-decoration:none}
 </style>
 </head>
 <body>
-<header><h1>EDID 数据库</h1><span class="sub" id="cnt">正在加载公开数据集…</span><span class="nav"><a href="../edid/" class="cur">EDID 数据库</a><a href="../dpcd/">DPCD 速查</a><a href="../timing/">时序计算器</a><a href="../">首页</a></span></header>
+<header><h1 data-i18n="h1">EDID 数据库</h1><span class="sub" id="cnt" data-i18n="cnt_loading">正在加载公开数据集…</span><span class="nav"><a href="../edid/" class="cur" data-i18n="nav_edid">EDID 数据库</a><a href="../dpcd/" data-i18n="nav_dpcd">DPCD 速查</a><a href="../timing/" data-i18n="nav_timing">时序计算器</a><a href="../" data-i18n="nav_home">首页</a><a href="javascript:void(0)" onclick="setLang(LANG==='zh'?'en':'zh')" id="langBtn" style="margin-left:10px;padding:1px 8px;border:1px solid rgba(255,255,255,.5);border-radius:4px">EN</a></span></header>
 <main>
 <div id="topgrid">
 <div class="tg-col">
 <div class="panel" id="parsePanel">
-  <h2>① 粘贴 EDID 原始 hex 解析</h2>
-  <textarea id="edidhex" class="hxbox" placeholder="00 FF FF FF FF FF FF FF 00 …（支持空格 / 冒号 / 换行分隔；长度需为 128 字节整数倍，第 2 块起为 CTA-861 / DisplayID 扩展块）"></textarea>
+  <h2 data-i18n="panel_parse">① 粘贴 EDID 原始 hex 解析</h2>
+  <textarea id="edidhex" class="hxbox" data-i18n-ph="parse_ph" placeholder="00 FF FF FF FF FF FF FF 00 …（支持空格 / 冒号 / 换行分隔；长度需为 128 字节整数倍，第 2 块起为 CTA-861 / DisplayID 扩展块）"></textarea>
   <div class="brow">
-    <button class="pri" onclick="parsePaste()">解析</button>
-    <button onclick="pasteSample()">填入样例</button>
-    <button onclick="pickEdidFile()" title="从 .xml / .bin / .txt 读取 EDID 并自动解析">选择文件</button>
-    <button onclick="clearPaste()">清空</button>
+    <button class="pri" onclick="parsePaste()" data-i18n="btn_parse">解析</button>
+    <button onclick="pasteSample()" data-i18n="btn_sample">填入样例</button>
+    <button onclick="pickEdidFile()" data-i18n="btn_file" data-i18n-title="file_tt" title="从 .xml / .bin / .txt 读取 EDID 并自动解析">选择文件</button>
+    <button onclick="clearPaste()" data-i18n="btn_clear">清空</button>
     <input type="file" id="edidFile" accept=".xml,.bin,.txt,.edid,.hex,text/plain" style="display:none">
     <span id="pmsg" class="hint"></span>
   </div>
-  <div class="hint" style="margin-top:5px">粘贴后点「解析」；成功后会显示解码摘要与元数据。</div>
+  <div class="hint" style="margin-top:5px" data-i18n="parse_hint">粘贴后点「解析」；成功后会显示解码摘要与元数据。</div>
 </div>
 <div class="panel" id="sumPanel" style="display:flex;flex-direction:column;min-height:0">
-  <h2 id="sumTitle"><span class="hint">可读摘要 — 点下方表格任一记录查看</span></h2>
+  <h2 id="sumTitle"><span class="hint" data-i18n="sum_hint_full">可读摘要 — 点下方表格任一记录查看</span></h2>
   <div id="sumBody" style="flex:1 1 auto;overflow:auto;min-height:0"></div>
 </div>
 </div>
 <div class="tg-col">
 <div class="panel" id="metaPanel" style="display:flex;flex-direction:column;min-height:0">
-  <h2 style="display:flex;align-items:center">② 元数据<label class="hint" style="font-weight:400;margin-left:auto;cursor:pointer"><input type="checkbox" id="showEmpty" onchange="toggleEmpty(this.checked)"> 显示空字段</label></h2>
-  <div id="metaBody" style="flex:1 1 auto;overflow:auto;min-height:0"><span class="hint">点下方表格任一记录查看</span></div>
+  <h2 style="display:flex;align-items:center"><span data-i18n="panel_meta">② 元数据</span><label class="hint" style="font-weight:400;margin-left:auto;cursor:pointer"><input type="checkbox" id="showEmpty" onchange="toggleEmpty(this.checked)"> <span data-i18n="lbl_showempty">显示空字段</span></label></h2>
+  <div id="metaBody" style="flex:1 1 auto;overflow:auto;min-height:0"><span class="hint" data-i18n="click_hint">点下方表格任一记录查看</span></div>
 </div>
 </div>
 </div>
 
 <div id="querybox">
   <div class="panel"><div class="filters">
-    <input type="text" id="q" placeholder='查询：纯文本=关键词；可混条件，如 brand=LG interface=dp ver=1.4 res=2160（字段：brand/interface/ver/res）'>
-    <button onclick="render()">查询</button><button onclick="resetF()">清空</button>
-  </div><div class="hint" style="margin-top:2px" id="condtips">支持条件：brand=LG · interface=dp|hdmi1.4|hdmi2.0|hdmi2.1|dvi|analog · ver=1.3|1.4 · res=2160|4k|1080 · 多条件空格分隔，与关键词可混用</div><div style="margin-top:6px;display:flex;align-items:center;justify-content:space-between"><div class="hint"><span id="matchcnt"></span> <span id="rowsort" style="color:var(--acc)"></span></div><span style="display:flex;align-items:center;gap:8px"><label class="hint">显示行数 <select id="fRows" onchange="saveRows()"><option>10</option><option>15</option><option>20</option><option>50</option><option>100</option><option value="0">全部</option></select></label></span></div></div>
+    <input type="text" id="q" data-i18n-ph="q_ph" placeholder='查询：纯文本=关键词；可混条件，如 brand=LG interface=dp ver=1.4 res=2160（字段：brand/interface/ver/res）'>
+    <button onclick="render()" data-i18n="btn_query">查询</button><button onclick="resetF()" data-i18n="btn_clear">清空</button>
+  </div><div class="hint" style="margin-top:2px" id="condtips" data-i18n="cond_tips">支持条件：brand=LG · interface=dp|hdmi1.4|hdmi2.0|hdmi2.1|dvi|analog · ver=1.3|1.4 · res=2160|4k|1080 · 多条件空格分隔，与关键词可混用</div><div style="margin-top:6px;display:flex;align-items:center;justify-content:space-between"><div class="hint"><span id="matchcnt"></span> <span id="rowsort" style="color:var(--acc)"></span></div><span style="display:flex;align-items:center;gap:8px"><label class="hint"><span data-i18n="lbl_rows">显示行数</span> <select id="fRows" onchange="saveRows()"><option>10</option><option>15</option><option>20</option><option>50</option><option>100</option><option value="0" data-i18n="opt_all">全部</option></select></label></span></div></div>
   <div id="tblwrap" style="overflow:auto"><table id="tbl">
     <colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"><col class="c7"><col class="c8"><col class="c9"><col class="c10"></colgroup>
     <thead><tr><th>#</th><th data-k="id">id</th><th data-k="name">name</th>
     <th data-k="brand">brand</th>
     <th data-k="interface">interface</th>
-    <th data-k="resolution">分辨率</th>
-    <th data-k="edid_version">EDID 版本</th>
+    <th data-k="resolution" data-i18n="th_res">分辨率</th>
+    <th data-k="edid_version" data-i18n="th_edid_ver">EDID 版本</th>
     <th data-k="block_count">blocks</th>
-    <th>尺寸</th><th>checksum</th></tr></thead>
+    <th data-i18n="th_size">尺寸</th><th>checksum</th></tr></thead>
     <tbody></tbody></table></div>
 </div>
 
@@ -146,18 +146,327 @@ header .nav a.cur:hover{text-decoration:none}
 
 <div class="mask" id="saveMask" onclick="closeSave()"></div>
 <div class="modal" id="saveModal">
-  <h3 style="margin:0 0 4px">存为新记录</h3>
+  <h3 style="margin:0 0 4px" data-i18n="modal_title">存为新记录</h3>
   <div class="hint" id="saveSummary" style="margin-bottom:10px"></div>
-  <div class="fld"><label>来源文件 / 场景</label><input id="aSrc" placeholder="如 edid-dump.xml / 试验记录（可空）"></div>
-  <div class="fld"><label>来源</label><input id="aOrig" placeholder="manual / capture / dump（可空）"></div>
-  <div class="fld"><label>备注</label><input id="aNotes" placeholder="可空"></div>
+  <div class="fld"><label data-i18n="lbl_srcfile">来源文件 / 场景</label><input id="aSrc" data-i18n-ph="ph_srcfile" placeholder="如 edid-dump.xml / 试验记录（可空）"></div>
+  <div class="fld"><label data-i18n="lbl_origin">来源</label><input id="aOrig" data-i18n-ph="ph_origin" placeholder="manual / capture / dump（可空）"></div>
+  <div class="fld"><label data-i18n="lbl_notes">备注</label><input id="aNotes" data-i18n-ph="ph_notes" placeholder="可空"></div>
   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
-    <button onclick="closeSave()">取消</button>
-    <button class="pri" onclick="doSave()">确认</button>
+    <button onclick="closeSave()" data-i18n="btn_cancel">取消</button>
+    <button class="pri" onclick="doSave()" data-i18n="btn_confirm">确认</button>
   </div>
   <div id="aMsg" class="hint" style="margin-top:8px"></div>
 </div>
 </main>
+<script>
+/* ---- i18n：文案字典与语言切换 ---- */
+var I18N={
+zh:{
+ title:"EDID 数据库查询",
+ h1:"EDID 数据库",
+ cnt_loading:"正在加载公开数据集…",
+ nav_edid:"EDID 数据库",
+ nav_dpcd:"DPCD 速查",
+ nav_timing:"时序计算器",
+ nav_home:"首页",
+ panel_parse:"① 粘贴 EDID 原始 hex 解析",
+ parse_ph:"00 FF FF FF FF FF FF FF 00 …（支持空格 / 冒号 / 换行分隔；长度需为 128 字节整数倍，第 2 块起为 CTA-861 / DisplayID 扩展块）",
+ btn_parse:"解析",
+ btn_sample:"填入样例",
+ btn_file:"选择文件",
+ file_tt:"从 .xml / .bin / .txt 读取 EDID 并自动解析",
+ btn_clear:"清空",
+ parse_hint:"粘贴后点「解析」；成功后会显示解码摘要与元数据。",
+ sum_hint_full:"可读摘要 — 点下方表格任一记录查看",
+ sum_title_num:"③ 可读摘要",
+ sum_hint:"— 点下方表格任一记录查看",
+ panel_meta:"② 元数据",
+ lbl_showempty:"显示空字段",
+ click_hint:"点下方表格任一记录查看",
+ q_ph:"查询：纯文本=关键词；可混条件，如 brand=LG interface=dp ver=1.4 res=2160（字段：brand/interface/ver/res）",
+ btn_query:"查询",
+ cond_tips:"支持条件：brand=LG · interface=dp|hdmi1.4|hdmi2.0|hdmi2.1|dvi|analog · ver=1.3|1.4 · res=2160|4k|1080 · 多条件空格分隔，与关键词可混用",
+ lbl_rows:"显示行数",
+ opt_all:"全部",
+ th_res:"分辨率",
+ th_edid_ver:"EDID 版本",
+ th_size:"尺寸",
+ modal_title:"存为新记录",
+ lbl_srcfile:"来源文件 / 场景",
+ ph_srcfile:"如 edid-dump.xml / 试验记录（可空）",
+ lbl_origin:"来源",
+ ph_origin:"manual / capture / dump（可空）",
+ lbl_notes:"备注",
+ ph_notes:"可空",
+ btn_cancel:"取消",
+ btn_confirm:"确认",
+ err_json_line:"{name} 第{n}行 JSON 解析失败: {msg}",
+ err_no_records:"文件不含有效记录",
+ msg_imported:"已导入 records.jsonl：{n} 条（仅当前浏览器生效）",
+ cnt_external:"已加载外部数据 {n} 条",
+ err_read_file:"文件读取失败",
+ sort_prefix:"已按 ",
+ sort_asc:" 升序",
+ sort_desc:" 降序",
+ msg_scroll_more:"滚动到底部继续加载（已显示 {n} / {total}）",
+ msg_no_match:"无匹配记录（试试放宽筛选条件或点「清空」）",
+ msg_hits:"命中 {n} 条",
+ msg_index_partial:"（索引已载入 {a} / {b}，搜索时自动补全）",
+ msg_shown_n:" · 已显示 {n}",
+ cnt_local:"共 {n} 条（含本地修改）",
+ err_hex_short:"文件里没找到足够的 EDID hex（{n} 字节，至少 128）",
+ save_summary:"EDID {v} · {n} 块 · {p} · 接口 {i}",
+ unnamed:"未命名",
+ err_dup_record:"库里已有相同内容的记录：{id}",
+ msg_added:"已加入当前视图：{id}",
+ loading_dataset:"正在加载公开 EDID 数据集…",
+ msg_dataset_ok:"公开 EDID 数据集 {n} 条（linuxhw/EDID）",
+ cnt_dataset:"公开数据集 {n} 条 · linuxhw/EDID",
+ err_dataset:"数据集加载失败：{e}",
+ loading_detail:"正在加载记录详情…",
+ err_detail:"详情加载失败：{e}",
+ flag_yes:"支持",
+ flag_no:"不支持",
+ vsdb_tt:"HDMI VSDB，OUI {oui}，HDMI 1.4 spec",
+ hf_tmds_tt:"HF-VSDB 的 Max_TMDS_Character_Rate（HDMI 2.0 字段，有 HF-VSDB 时以本值为准）",
+ hf_tt:"HF-VSDB，OUI {oui}，HDMI 2.0 spec",
+ desc_product:"产品名: ",
+ desc_serial:"序列号: ",
+ desc_text:"文本: ",
+ desc_refresh:"刷新率范围: ",
+ dtd_str:"{ha}×{va} @ {rr} Hz（pclk {pclk} MHz）",
+ warn_header:"base block 头部不是 00 FF…",
+ msg_no_sample:"库里没有可用记录",
+ msg_sample_filled:"已填入样例（{n} 块 / {b} 字节）",
+ sep_semi:"；",
+ warn_orphan:"末尾有 1 个孤立 hex 字符「{c}」已忽略（hex 字符数需为偶数）",
+ err_short:"字节数不足 128（当前 {n}），不是完整的 EDID base block",
+ err_header:"base block 头部不是 00 FF FF FF FF FF FF 00（数据可能错位或多粘了字节）",
+ err_checksum:"{l} 校验和不正确",
+ word_checksum:"校验和",
+ err_unparsed:"无法解析：{msg}",
+ warn_not_multiple:"{n} 字节不是 128 的整数倍，按 {m} 块解析",
+ msg_parsed:"已解析 {n} 块 / {b} 字节，校验和 OK",
+ kv_source:"来源",
+ badge_paste:"粘贴解析",
+ kv_edid_ver:"EDID 版本",
+ edid_13_older:"EDID 1.3 及更早",
+ ver_paren:"（{v}）",
+ unit_blocks_bytes:"{n} 块（{b} 字节）",
+ ck_ok:"每块校验和 OK",
+ ck_bad:"存在校验和错误",
+ sec_meta:"【元数据】",
+ sec_summary:"【可读摘要】",
+ copy_note:"（blocks hex 见页面，此处不复制）",
+ copy_ok:"已复制",
+ copy_fail:"复制失败",
+ btn_copy_sum:"复制摘要",
+ sum_title_lib:"③ 可读摘要 · 库内记录 ",
+ sum_title_paste:"③ 可读摘要 · 粘贴解析 ",
+ hint_switch:"点下方表格任意行切换",
+ hint_not_saved:"未写入数据库",
+ copy_sum_tt:"把标题、元数据与可读摘要复制为纯文本",
+ h4_blocks:"blocks hex（{n} 块）",
+ msg_no_record:"无记录",
+ lbl_pref_timing:"preferred timing（最佳分辨率）",
+ lbl_max_res:"最大支持分辨率",
+ lbl_vic_list:"CTA VIC 列表",
+ lbl_audio_ch:"音频最大声道",
+ lbl_did_high:"DisplayID {v} 高刷模式",
+ lbl_max_hz:"最高刷新率",
+ lbl_max_pclk:"最大像素时钟",
+ max_pclk_val:"{v} MHz（{src}）",
+ lbl_native_vic:"原生视频格式（VIC）",
+ lbl_deep_color:"深色能力",
+ sep_cn:"、",
+ lbl_desc:"描述符",
+ edid_ver_line:"{v}，{n} blocks",
+ cap_basic_audio:"basic audio 声明",
+ cap_audio_fmt:"audio 格式 ×{n}",
+ cap_video_fmt:"video 格式 ×{n}",
+ cap_vendor_ext:"厂商/扩展块 ×{n}",
+ vsdb_present:"HDMI VSDB（00-0C-03，HDMI 1.4 spec 声明）存在{m}",
+ vsdb_tmds:"，max TMDS {v} MHz",
+ hf_present:"HF-VSDB（C4-5D-D8，HDMI 2.0 spec 声明）存在",
+ lbl_iface_spec:"接口规格",
+ lbl_cta_caps:"CTA-861 能力",
+ ext_video_timing:"视频时序扩展",
+ ext_vendor:"厂商自定义",
+ ext_did:"扩展块 {n}: DisplayID{v} 扩展块{t}",
+ ext_timings:"（{n} 个时序）",
+ ext_block_named:"扩展块 {n}: {name} 扩展块",
+ ext_block_unknown:"扩展块 {n}: tag 0x{tag}（未识别）",
+ lbl_phys_size:"物理尺寸",
+ phys_size_val:"{v} cm（对角约 {d}″）",
+ sum_disclaimer:"摘要为展示级解析（本页即时计算），仅供参考。",
+ edit_title:"编辑 {id}",
+ edit_readonly:"blocks / decoded 为解码派生字段，只读。",
+ btn_apply:"应用到本地视图",
+ msg_applied:"已应用到当前视图",
+ chk_len:"长度 {n} 不是 128 的整数倍",
+ chk_sig:"签名头不是 00 FF FF FF FF FF FF 00",
+ pk_latency:"延迟",pk_msa_par:"MSA 并行",
+},
+en:{
+ title:"EDID Database Lookup",
+ h1:"EDID Database",
+ cnt_loading:"Loading public dataset…",
+ nav_edid:"EDID Database",
+ nav_dpcd:"DPCD Reference",
+ nav_timing:"Timing Calculator",
+ nav_home:"Home",
+ panel_parse:"① Paste raw EDID hex to parse",
+ parse_ph:"00 FF FF FF FF FF FF FF 00 … (space / colon / newline separators OK; length must be a multiple of 128 bytes; block 2+ are CTA-861 / DisplayID extension blocks)",
+ btn_parse:"Parse",
+ btn_sample:"Fill sample",
+ btn_file:"Choose file",
+ file_tt:"Read EDID from .xml / .bin / .txt and parse automatically",
+ btn_clear:"Clear",
+ parse_hint:"Paste, then click Parse; a decoded summary and metadata will appear on success.",
+ sum_hint_full:"Readable summary — click any record in the table below",
+ sum_title_num:"③ Readable summary",
+ sum_hint:"— click any record in the table below",
+ panel_meta:"② Metadata",
+ lbl_showempty:"Show empty fields",
+ click_hint:"Click any record in the table below",
+ q_ph:"Query: plain text = keyword; mix conditions, e.g. brand=LG interface=dp ver=1.4 res=2160 (fields: brand/interface/ver/res)",
+ btn_query:"Query",
+ cond_tips:"Supported conditions: brand=LG · interface=dp|hdmi1.4|hdmi2.0|hdmi2.1|dvi|analog · ver=1.3|1.4 · res=2160|4k|1080 · separate multiple conditions with spaces, mixable with keywords",
+ lbl_rows:"Rows shown",
+ opt_all:"All",
+ th_res:"Resolution",
+ th_edid_ver:"EDID version",
+ th_size:"Size",
+ modal_title:"Save as new record",
+ lbl_srcfile:"Source file / scenario",
+ ph_srcfile:"e.g. edid-dump.xml / test notes (optional)",
+ lbl_origin:"Origin",
+ ph_origin:"manual / capture / dump (optional)",
+ lbl_notes:"Notes",
+ ph_notes:"optional",
+ btn_cancel:"Cancel",
+ btn_confirm:"Confirm",
+ err_json_line:"{name} line {n} JSON parse failed: {msg}",
+ err_no_records:"File contains no valid records",
+ msg_imported:"Imported records.jsonl: {n} records (current browser only)",
+ cnt_external:"Loaded external data: {n} records",
+ err_read_file:"File read failed",
+ sort_prefix:"Sorted by ",
+ sort_asc:" asc",
+ sort_desc:" desc",
+ msg_scroll_more:"Scroll to bottom to load more ({n} / {total} shown)",
+ msg_no_match:"No matching records (try loosening filters or clicking Clear)",
+ msg_hits:"{n} hits",
+ msg_index_partial:" (index loaded {a} / {b}; completes automatically while searching)",
+ msg_shown_n:" · {n} shown",
+ cnt_local:"{n} records total (incl. local edits)",
+ err_hex_short:"Not enough EDID hex found in file ({n} bytes, need at least 128)",
+ save_summary:"EDID {v} · {n} blocks · {p} · interface {i}",
+ unnamed:"Untitled",
+ err_dup_record:"A record with the same content already exists: {id}",
+ msg_added:"Added to current view: {id}",
+ loading_dataset:"Loading public EDID dataset…",
+ msg_dataset_ok:"Public EDID dataset: {n} records (linuxhw/EDID)",
+ cnt_dataset:"Public dataset: {n} records · linuxhw/EDID",
+ err_dataset:"Dataset load failed: {e}",
+ loading_detail:"Loading record details…",
+ err_detail:"Detail load failed: {e}",
+ flag_yes:"Supported",
+ flag_no:"Not supported",
+ vsdb_tt:"HDMI VSDB, OUI {oui}, HDMI 1.4 spec",
+ hf_tmds_tt:"Max_TMDS_Character_Rate from HF-VSDB (HDMI 2.0 field; takes precedence when HF-VSDB is present)",
+ hf_tt:"HF-VSDB, OUI {oui}, HDMI 2.0 spec",
+ desc_product:"Product name: ",
+ desc_serial:"Serial number: ",
+ desc_text:"Text: ",
+ desc_refresh:"Refresh rate range: ",
+ dtd_str:"{ha}×{va} @ {rr} Hz (pclk {pclk} MHz)",
+ warn_header:"base block header is not 00 FF…",
+ msg_no_sample:"No usable records in the library",
+ msg_sample_filled:"Sample filled ({n} blocks / {b} bytes)",
+ sep_semi:"; ",
+ warn_orphan:"One orphan hex character '{c}' at the end ignored (hex char count must be even)",
+ err_short:"Fewer than 128 bytes (currently {n}); not a complete EDID base block",
+ err_header:"base block header is not 00 FF FF FF FF FF FF 00 (data may be misaligned or extra bytes pasted)",
+ err_checksum:"{l} checksum invalid",
+ word_checksum:"checksum",
+ err_unparsed:"Cannot parse: {msg}",
+ warn_not_multiple:"{n} bytes is not a multiple of 128; parsed as {m} blocks",
+ msg_parsed:"Parsed {n} blocks / {b} bytes, checksums OK",
+ kv_source:"Source",
+ badge_paste:"Paste parse",
+ kv_edid_ver:"EDID version",
+ edid_13_older:"EDID 1.3 and earlier",
+ ver_paren:" ({v})",
+ unit_blocks_bytes:"{n} blocks ({b} bytes)",
+ ck_ok:"Per-block checksums OK",
+ ck_bad:"Checksum errors present",
+ sec_meta:"[Metadata]",
+ sec_summary:"[Readable summary]",
+ copy_note:"(blocks hex is on the page, not copied here)",
+ copy_ok:"Copied",
+ copy_fail:"Copy failed",
+ btn_copy_sum:"Copy summary",
+ sum_title_lib:"③ Readable summary · library record ",
+ sum_title_paste:"③ Readable summary · paste parse ",
+ hint_switch:"Click any row in the table below to switch",
+ hint_not_saved:"Not written to database",
+ copy_sum_tt:"Copy title, metadata and readable summary as plain text",
+ h4_blocks:"blocks hex ({n} blocks)",
+ msg_no_record:"No record",
+ lbl_pref_timing:"preferred timing (best resolution)",
+ lbl_max_res:"Max supported resolution",
+ lbl_vic_list:"CTA VIC list",
+ lbl_audio_ch:"Max audio channels",
+ lbl_did_high:"DisplayID {v} high-refresh modes",
+ lbl_max_hz:"Max refresh rate",
+ lbl_max_pclk:"Max pixel clock",
+ max_pclk_val:"{v} MHz ({src})",
+ lbl_native_vic:"Native video format (VIC)",
+ lbl_deep_color:"Deep color capability",
+ sep_cn:", ",
+ lbl_desc:"Descriptors",
+ edid_ver_line:"{v}, {n} blocks",
+ cap_basic_audio:"basic audio declared",
+ cap_audio_fmt:"audio formats ×{n}",
+ cap_video_fmt:"video formats ×{n}",
+ cap_vendor_ext:"vendor/extension blocks ×{n}",
+ vsdb_present:"HDMI VSDB (00-0C-03, HDMI 1.4 spec) present{m}",
+ vsdb_tmds:", max TMDS {v} MHz",
+ hf_present:"HF-VSDB (C4-5D-D8, HDMI 2.0 spec) present",
+ lbl_iface_spec:"Interface spec",
+ lbl_cta_caps:"CTA-861 capabilities",
+ ext_video_timing:"Video timing extension",
+ ext_vendor:"Vendor-defined",
+ ext_did:"Extension block {n}: DisplayID{v}{t}",
+ ext_timings:" ({n} timings)",
+ ext_block_named:"Extension block {n}: {name}",
+ ext_block_unknown:"Extension block {n}: tag 0x{tag} (unknown)",
+ lbl_phys_size:"Physical size",
+ phys_size_val:"{v} cm ({d}″ diagonal)",
+ sum_disclaimer:"Summary is display-level parsing (computed live in this page), for reference only.",
+ edit_title:"Edit {id}",
+ edit_readonly:"blocks / decoded are decode-derived fields, read-only.",
+ btn_apply:"Apply to local view",
+ msg_applied:"Applied to current view",
+ chk_len:"Length {n} is not a multiple of 128",
+ chk_sig:"Signature header is not 00 FF FF FF FF FF FF 00",
+ pk_latency:"Latency",pk_msa_par:"MSA parallel",
+},
+};
+var LANG=localStorage.getItem('lang')||(navigator.language&&navigator.language.indexOf('zh')===0?'zh':'en');
+function T(k){return (I18N[LANG]&&I18N[LANG][k])||k;}
+function tr(k,map){var s=T(k);if(map)for(var q in map)s=s.split("{"+q+"}").join(map[q]);return s;}
+function setLang(l){LANG=l;try{localStorage.setItem('lang',l);}catch(e){}location.reload();}
+function applyI18n(){
+ document.querySelectorAll('[data-i18n]').forEach(function(el){el.textContent=T(el.getAttribute('data-i18n'));});
+ document.querySelectorAll('[data-i18n-ph]').forEach(function(el){el.placeholder=T(el.getAttribute('data-i18n-ph'));});
+ document.querySelectorAll('[data-i18n-title]').forEach(function(el){el.title=T(el.getAttribute('data-i18n-title'));});
+ var lb=document.getElementById('langBtn');if(lb)lb.textContent=LANG==='zh'?'EN':'中文';
+ document.documentElement.lang=LANG==='zh'?'zh-CN':'en';
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applyI18n);else applyI18n();
+</script>
 <script>
 "use strict";
 var DATA=[], RECS=[], RECFULL={};
@@ -167,11 +476,11 @@ function showTab(t){$("editbox").style.display="none";
  $("detailbox").style.display="none";$(t).style.display="block";window.scrollTo(0,0);}
 function loadText(text,name){var rows=[];var lines=text.split(/\r?\n/);
  for(var i=0;i<lines.length;i++){var line=lines[i].trim();if(!line)continue;
-  try{rows.push(JSON.parse(line))}catch(e){alert(name+" 第"+(i+1)+"行 JSON 解析失败: "+e.message);return}}
- if(!rows.length||!rows[0].id){alert("文件不含有效记录");return}
+  try{rows.push(JSON.parse(line))}catch(e){alert(tr("err_json_line",{name:name,n:i+1,msg:e.message}));return}}
+ if(!rows.length||!rows[0].id){alert(T("err_no_records"));return}
  RECS=rows;initUI();
- $("pmsg").innerHTML='<span class="badge b-ok">已导入 records.jsonl：'+RECS.length+' 条（仅当前浏览器生效）</span>';
- $("cnt").textContent="已加载外部数据 "+RECS.length+" 条";render();}
+ $("pmsg").innerHTML='<span class="badge b-ok">'+esc(tr("msg_imported",{n:RECS.length}))+'</span>';
+ $("cnt").textContent=tr("cnt_external",{n:RECS.length});render();}
 
 function pickJsonl(){var f=$("libFile");if(f)f.click();}
 function bindJsonl(){
@@ -180,7 +489,7 @@ function bindJsonl(){
   var file=f.files&&f.files[0];if(!file)return;
   var rd=new FileReader();
   rd.onload=function(){loadText(String(rd.result),file.name);};
-  rd.onerror=function(){$("pmsg").innerHTML='<span class="badge b-bad">文件读取失败</span>';};
+  rd.onerror=function(){$("pmsg").innerHTML='<span class="badge b-bad">'+esc(T("err_read_file"))+'</span>';};
   rd.readAsText(file,"utf-8");
   f.value="";
  });}
@@ -250,7 +559,7 @@ function render(){
  var ths=document.querySelectorAll("th[data-k]");
  for(var t2=0;t2<ths.length;t2++){var tk=ths[t2].getAttribute("data-k");
   ths[t2].className=(tk===SORTK?(SORTDIR>0?"asc":"desc"):"");}
- $("rowsort").textContent=SORTK?("已按 "+(document.querySelector('th[data-k="'+SORTK+'"]')||{textContent:SORTK}).textContent.replace(/[▲▼\s]/g,"")+(SORTDIR>0?" 升序":" 降序")):"";
+ $("rowsort").textContent=SORTK?(T("sort_prefix")+(document.querySelector('th[data-k="'+SORTK+'"]')||{textContent:SORTK}).textContent.replace(/[▲▼\s]/g,"")+(SORTDIR>0?T("sort_asc"):T("sort_desc"))):"";
  applyRows();}
 
 function drawRows(){
@@ -267,10 +576,10 @@ function drawRows(){
    +'<td class="mono">'+esc(resTxt)+'</td>'
    +'<td>'+esc(r.edid_version)+'</td><td>'+r.block_count+'</td>'
    +'<td>'+esc(sz)+'</td><td class="mono">'+(r.checksum_ok===false?'<span class="badge b-bad">bad</span>':'ok')+'</td></tr>');}
- var more = n<HITS.length ? '<tr><td colspan="10" style="text-align:center;padding:14px;color:#7d8b9a">滚动到底部继续加载（已显示 '+n+' / '+HITS.length+'）</td></tr>' : "";
- $("tbl").tBodies[0].innerHTML=trs.length?(trs.join("")+more):'<tr><td colspan="10" style="text-align:center;padding:24px;color:#888">无匹配记录（试试放宽筛选条件或点「清空」）</td></tr>';
+ var more = n<HITS.length ? '<tr><td colspan="10" style="text-align:center;padding:14px;color:#7d8b9a">'+esc(tr("msg_scroll_more",{n:n,total:HITS.length}))+ '</td></tr>' : "";
+ $("tbl").tBodies[0].innerHTML=trs.length?(trs.join("")+more):'<tr><td colspan="10" style="text-align:center;padding:24px;color:#888">'+esc(T("msg_no_match"))+ '</td></tr>';
  var full=(RECS.length>=(TOTAL||RECS.length));
- $("matchcnt").textContent="命中 "+HITS.length+" 条"+(full?"":"（索引已载入 "+RECS.length+" / "+(TOTAL||RECS.length)+"，搜索时自动补全）")+(n<HITS.length?" · 已显示 "+n:"");
+ $("matchcnt").textContent=tr("msg_hits",{n:HITS.length})+(full?"":tr("msg_index_partial",{a:RECS.length,b:TOTAL||RECS.length}))+(n<HITS.length?tr("msg_shown_n",{n:n}):"");
 }
 
 function moreRows(){
@@ -296,7 +605,7 @@ function moreRows(){
 })();
 
 function resetF(){$("q").value="";render()}
-function updCount(){$("cnt").textContent="共 "+RECS.length+" 条（含本地修改）"}
+function updCount(){$("cnt").textContent=tr("cnt_local",{n:RECS.length})}
 
 function pickEdidFile(){var f=$("edidFile");if(f)f.click();}
 function bindEdidFile(){
@@ -307,7 +616,7 @@ function bindEdidFile(){
   rd.onload=function(){
     var toks=hexToks(String(rd.result));
     if(toks.length<128){
-      $("pmsg").innerHTML='<span class="badge b-bad">文件里没找到足够的 EDID hex（'+toks.length+' 字节，至少 128）</span>';
+      $("pmsg").innerHTML='<span class="badge b-bad">'+esc(tr("err_hex_short",{n:toks.length}))+'</span>';
       return;
     }
     $("edidhex").value=toks.join(" ");
@@ -315,7 +624,7 @@ function bindEdidFile(){
     parsePaste();
     $("pmsg").innerHTML+=' <span class="hint">（'+esc(file.name)+'）</span>';
   };
-  rd.onerror=function(){$("pmsg").innerHTML='<span class="badge b-bad">文件读取失败</span>';};
+  rd.onerror=function(){$("pmsg").innerHTML='<span class="badge b-bad">'+esc(T("err_read_file"))+'</span>';};
   rd.readAsText(file,"utf-8");
   f.value="";
  });}
@@ -323,8 +632,8 @@ function bindEdidFile(){
 function openSave(){
  if(!CUR||CURSRC!=="paste")return;
  var d=CUR.decoded||{};
- $("saveSummary").textContent="EDID "+CUR.edid_version+" · "+CUR.block_count+" 块 · "
-   +(d.product_name||"未命名")+" · 接口 "+CUR.interface;
+ $("saveSummary").textContent=tr("save_summary",{v:CUR.edid_version,n:CUR.block_count,p:d.product_name||T("unnamed"),i:CUR.interface})
+   ;
  $("aMsg").innerHTML="";
  if(!$("aSrc").value)$("aSrc").value=LASTFILE||"";
  if(!$("aNotes").value)$("aNotes").value="网页粘贴解析";
@@ -340,7 +649,7 @@ function doSave(){
  var blocks=CUR.blocks, hex=blocks.join("").toUpperCase();
  var id="edid_"+sha256hex(hex).slice(0,8);
  for(var i=0;i<RECS.length;i++)if(RECS[i].id===id){
-   $("aMsg").innerHTML='<span class="err">库里已有相同内容的记录：'+esc(id)+'</span>';return}
+   $("aMsg").innerHTML='<span class="err">'+esc(tr("err_dup_record",{id:id}))+'</span>';return}
  var d=CUR.decoded||{};
  var brand=d.manufacturer||null;
  var model=d.product_name||"UNKNOWN";
@@ -358,7 +667,7 @@ function doSave(){
   notes:$("aNotes").value||null,blocks:blocks};
  RECS.push(rec);RECS=RECS.slice();
  closeSave();render();
- $("pmsg").innerHTML='<span class="badge b-ok">已加入当前视图：'+esc(id)+'</span>';
+ $("pmsg").innerHTML='<span class="badge b-ok">'+esc(tr("msg_added",{id:id}))+'</span>';
  showDetail(id);
 }
 
@@ -383,16 +692,16 @@ function loadAll(){
 }
 function loadIndex(){
  var st=document.getElementById("pmsg");
- if(st)st.innerHTML='<span class="badge">正在加载公开 EDID 数据集…</span>';
+ if(st)st.innerHTML='<span class="badge">'+esc(T("loading_dataset"))+'</span>';
  fetch("../data/idx/meta.json").then(function(r){return r.json()}).then(function(m){
   TOTAL=m.total;NSHARD=m.shards;
   return loadShard(0).then(function(){
-   if(st)st.innerHTML='<span class="badge b-ok">公开 EDID 数据集 '+TOTAL+' 条（linuxhw/EDID）</span>';
-   var c=document.getElementById("cnt");if(c)c.textContent="公开数据集 "+TOTAL+" 条 · linuxhw/EDID";
+   if(st)st.innerHTML='<span class="badge b-ok">'+esc(tr("msg_dataset_ok",{n:TOTAL}))+'</span>';
+   var c=document.getElementById("cnt");if(c)c.textContent=tr("cnt_dataset",{n:TOTAL});
    initUI();
   });
  }).catch(function(e){
-  if(st)st.innerHTML='<span class="badge b-bad">数据集加载失败：'+e+'</span>';
+  if(st)st.innerHTML='<span class="badge b-bad">'+esc(tr("err_dataset",{e:e}))+'</span>';
  });}
 loadIndex();
 
@@ -413,12 +722,12 @@ function showDetail(id){CUR=null;
  else if(CUR.blocks){CURSRC="lib";renderSum();}
  else{
   var shk=id.slice(-1);
-  $("sumBody").innerHTML='<div class="hint" style="padding:10px">正在加载记录详情…</div>';
+  $("sumBody").innerHTML='<div class="hint" style="padding:10px">'+esc(T("loading_detail"))+'</div>';
   fetch("../data/rec/"+shk+".json").then(function(r){return r.json()}).then(function(list){
    for(var j=0;j<list.length;j++)RECFULL[list[j].id]=list[j];
    if(RECFULL[id]&&CUR&&CUR.id===id){CUR=RECFULL[id];CURSRC="lib";renderSum();}
   }).catch(function(e){
-   $("sumBody").innerHTML='<div class="bad" style="padding:10px">详情加载失败：'+(e&&e.message?e.message:e)+'</div>';
+   $("sumBody").innerHTML='<div class="bad" style="padding:10px">'+esc(tr("err_detail",{e:e&&e.message?e.message:e}))+'</div>';
   });
  }
  var r=$("sumPanel").getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)$("sumPanel").scrollIntoView({behavior:"smooth",block:"nearest"});}
@@ -454,7 +763,7 @@ function libMetaHTML(){var d=CUR.decoded||{},unk=CUR.decoded_unknown||[];
   kv("hdmi_forum_vsdb",d.hdmi_forum_vsdb?hfHuman(d.hdmi_forum_vsdb):"—"),
   kv("native_vic",d.native_vic!=null?d.native_vic:"—"),
   kv("serial_number",d.serial_number?esc(d.serial_number):"—"),
-  kv("deep_color",d.deep_color&&d.deep_color.length?esc(d.deep_color.join("、")):"—"),
+  kv("deep_color",d.deep_color&&d.deep_color.length?esc(d.deep_color.join(T("sep_cn"))):"—"),
   kv("source_file",esc(CUR.source_file)),kv("raw_file",esc(CUR.raw_file)),
   kv("source_origin",esc(CUR.source_origin||"—")),kv("captured_at",esc(CUR.captured_at||"—")),
   kv("format",esc(CUR.format)),kv("decoded_unknown",unk.length?esc(unk.join(", ")):"—"),
@@ -468,11 +777,11 @@ function blocksHexHTML(){var out="";
  return out;}
 
 /* VSDB 人类可读渲染 */
-function flag(v){return v?"<b style=\"color:#1a7f37\">支持</b>":"<span style=\"color:#888\">不支持</span>"}
+function flag(v){return v?"<b style=\"color:#1a7f37\">"+esc(T("flag_yes"))+"</b>":"<span style=\"color:#888\">"+esc(T("flag_no"))+"</span>"}
 function prettyKey(k){
  var m={max_frl_rate:"FRL",max_frl:"FRL",vrr:"VRR",allm:"ALLM",dsc:"DSC",scdc_present:"SCDC",scdc:"SCDC",
-  rr_capable:"RR",latency_present:"延迟",hdmi_1_4:"HDMI 1.4",dvi_dual:"DVI dual",max_tmds_mhz:"TMDS",
-  max_tmds_char_rate_mhz:"TMDS",readiness:"ready",te:"TE",msa_timing_par_ignored:"MSA 并行"};
+  rr_capable:"RR",latency_present:T("pk_latency"),hdmi_1_4:"HDMI 1.4",dvi_dual:"DVI dual",max_tmds_mhz:"TMDS",
+  max_tmds_char_rate_mhz:"TMDS",readiness:"ready",te:"TE",msa_timing_par_ignored:T("pk_msa_par")};
  if(m[k])return m[k];
  return k.replace(/_/g," ").toUpperCase();}
 
@@ -499,29 +808,29 @@ function vsdbHuman(v){
  if(v.max_tmds_mhz)out.push('<span class="badge">TMDS '+esc(v.max_tmds_mhz)+' MHz</span>');
  for(var k in v){if(["oui","hdmi_1_4","cec","supports_4k","supports_3d","max_tmds_mhz","latency_present"].indexOf(k)<0)
   ex.push(fmtExtra(k,v[k]))}
- return '<span class="tags" title="HDMI VSDB，OUI '+(v.oui||"00-0C-03")+'，HDMI 1.4 spec">'+out.concat(ex).join("")+'</span>';}
+ return '<span class="tags" title="'+esc(tr("vsdb_tt",{oui:v.oui||"00-0C-03"}))+'">'+out.concat(ex).join("")+'</span>';}
 
 function hfHuman(v){
  var out=[],ex=[];
  var sc=(v.scdc_present!==undefined?v.scdc_present:v.scdc);
  if(sc!==undefined)out.push(sc?'<span class="badge b-ok">SCDC</span>':'<span class="badge b-mut">SCDC ✗</span>');
  if(v.rr_capable!==undefined)out.push(v.rr_capable?'<span class="badge b-ok">RR</span>':'<span class="badge b-mut">RR ✗</span>');
- if(v.max_tmds_char_rate_mhz)out.push('<span class="badge b-ok" title="HF-VSDB 的 Max_TMDS_Character_Rate（HDMI 2.0 字段，有 HF-VSDB 时以本值为准）">TMDS '+esc(v.max_tmds_char_rate_mhz)+' MHz</span>');
+ if(v.max_tmds_char_rate_mhz)out.push('<span class="badge b-ok" title="'+esc(T("hf_tmds_tt"))+'">TMDS '+esc(v.max_tmds_char_rate_mhz)+' MHz</span>');
  if(v.max_frl)out.push('<span class="badge b-ok" title="'+esc(v.max_frl_desc||('Max_FRL_Rate = '+v.max_frl))+'">FRL L'+esc(v.max_frl)+'</span>');
  if(v.max_frl_rate)out.push('<span class="badge">FRL lane '+esc(v.max_frl_rate)+'</span>');
  if(v.hf_version!==undefined)out.push('<span class="badge">HF v'+esc(v.hf_version)+'</span>');
  for(var k in v){if(["oui","hdmi_forum","scdc_present","scdc","rr_capable","max_frl_rate","max_frl","max_frl_desc","hf_version","max_tmds_char_rate_mhz"].indexOf(k)<0)
   ex.push(fmtExtra(k,v[k]))}
- return '<span class="tags" title="HF-VSDB，OUI '+(v.oui||"C4-5D-D8")+'，HDMI 2.0 spec">'+out.concat(ex).join("")+'</span>';}
+ return '<span class="tags" title="'+esc(tr("hf_tt",{oui:v.oui||"C4-5D-D8"}))+'">'+out.concat(ex).join("")+'</span>';}
 
 /* 可读摘要（展示级解析） */
 function hex2bytes(hx){var b=[];for(var i=0;i<hx.length;i+=2)b.push(parseInt(hx.substr(i,2),16));return b}
 function desc18(d){ // monitor descriptor 18 字节
- var f=d[0],t="";
- for(var i=5;i<18;i++){if(d[i])t+=String.fromCharCode(d[i]);}
- if(f===0xFC)return"产品名: "+t;if(f===0xFF)return"序列号: "+t;
- if(f===0xFE)return"文本: "+t;
- if(f===0x10){var vmin=d[5],vmax=d[6];return"刷新率范围: "+vmin+"-"+vmax+" Hz";}
+ var f=d[0],txt="";
+ for(var i=5;i<18;i++){if(d[i])txt+=String.fromCharCode(d[i]);}
+ if(f===0xFC)return T("desc_product")+txt;if(f===0xFF)return T("desc_serial")+txt;
+ if(f===0xFE)return T("desc_text")+txt;
+ if(f===0x10){var vmin=d[5],vmax=d[6];return T("desc_refresh")+vmin+"-"+vmax+" Hz";}
  return null;}
 /* 最大像素时钟：base block 全部 DTD + range limits(0x10) 的 max pixel clock + CTA 块内 DTD，取最大 */
 function maxPclk(){var B=hex2bytes(CUR.blocks.join(""));var best=0,src="";
@@ -540,7 +849,7 @@ function dtdStr(B,o){var p=(B[o+1]<<8)|B[o];var pclk=p/100; // MHz
  var va=B[o+5]|((B[o+7]>>4)<<8), vb=B[o+6]|((B[o+7]&0xF)<<8);
  if(ha<=0||va<=0)return null;
  var rr=Math.round(pclk*1000000/((ha+hb)*(va+vb)));
- return ha+"×"+va+" @ "+rr+" Hz（pclk "+pclk+" MHz）";}
+ return tr("dtd_str",{ha:ha,va:va,rr:rr,pclk:pclk});}
 /* ---------- 粘贴 EDID 解析（展示级） ---------- */
 var CURSRC="";   // "lib" | "paste"
 function le16(b,o){return b[o]|(b[o+1]<<8)}
@@ -551,7 +860,7 @@ function pnpId(hi,lo){ // 厂商 3 字母 5bit
 }
 function lightDecode(B){
   var d={},warn=[];
-  if(B.length<128||B[0]!==0x00||B[1]!==0xFF){warn.push("base block 头部不是 00 FF…");}
+  if(B.length<128||B[0]!==0x00||B[1]!==0xFF){warn.push(T("warn_header"));}
   d.manufacturer=pnpId(B[8],B[9]);
   var pc=le16(B,10); d.product_code="0x"+pc.toString(16).toUpperCase();
   if(B[21]||B[22]) d.physical_size_cm=[B[21],B[22]];
@@ -683,17 +992,17 @@ function parseDisplayID(E){
 }
 function pasteSample(){
  var src=(CUR&&CUR.blocks&&CUR.blocks.length)?CUR.blocks:(RECS.length?RECS[0].blocks:[]);
- if(!src.length){$("pmsg").innerHTML='<span class="badge b-warn">库里没有可用记录</span>';return}
+ if(!src.length){$("pmsg").innerHTML='<span class="badge b-warn">'+esc(T("msg_no_sample"))+'</span>';return}
  var hx=src.join("").toUpperCase(), by=[], lines=[];
  for(var i=0;i<hx.length;i+=2)by.push(hx.substr(i,2));
  for(var j2=0;j2<by.length;j2+=32)lines.push(by.slice(j2,j2+32).join(" "));
  $("edidhex").value=lines.join(String.fromCharCode(10));
- $("pmsg").innerHTML='<span class="hint">已填入样例（'+src.length+' 块 / '+(hx.length/2)+' 字节）</span>';
+ $("pmsg").innerHTML='<span class="hint">'+esc(tr("msg_sample_filled",{n:src.length,b:hx.length/2}))+'</span>';
 }
 
 function warnBadge(list){
  if(!list||!list.length)return "";
- return ' <span class="badge b-warn">'+esc(list.join("；"))+'</span>';}
+ return ' <span class="badge b-warn">'+esc(list.join(T("sep_semi")))+'</span>';}
 
 function cleanHex(raw){
  var lines=raw.split(/\r?\n/),out=[];
@@ -711,13 +1020,13 @@ function parsePaste(){
  var raw=cleanHex($("edidhex").value||"");
  var warns=[];
  if(raw.length%2){
-  warns.push("末尾有 1 个孤立 hex 字符「"+raw.slice(-1)+"」已忽略（hex 字符数需为偶数）");
+  warns.push(tr("warn_orphan",{c:raw.slice(-1)}));
   raw=raw.slice(0,-1);
  }
  var bytes=hex2bytes(raw);
  CUR=null;resetTop();
  if(bytes.length<128){
-  $("pmsg").innerHTML='<span class="badge b-bad">字节数不足 128（当前 '+bytes.length+'），不是完整的 EDID base block</span>'+warnBadge(warns);
+  $("pmsg").innerHTML='<span class="badge b-bad">'+esc(tr("err_short",{n:bytes.length}))+'</span>'+warnBadge(warns);
   return;}
  var nb=Math.floor(bytes.length/128);
  var blocks=[];
@@ -731,12 +1040,12 @@ function parsePaste(){
   if((sm&0xFF)!==0)bad.push("block "+b2);}
  if(!hdrOk||!ckOk){
   var msg=[];
-  if(!hdrOk)msg.push("base block 头部不是 00 FF FF FF FF FF FF 00（数据可能错位或多粘了字节）");
-  if(!ckOk)msg.push((bad.length?bad.join("、"):"校验和"+"")+" 校验和不正确");
-  $("pmsg").innerHTML='<span class="badge b-bad">无法解析：'+esc(msg.join("；"))+'</span>'+warnBadge(warns);
+  if(!hdrOk)msg.push(T("err_header"));
+  if(!ckOk)msg.push(tr("err_checksum",{l:bad.length?bad.join(T("sep_cn")):T("word_checksum")}));
+  $("pmsg").innerHTML='<span class="badge b-bad">'+esc(tr("err_unparsed",{msg:msg.join(T("sep_semi"))}))+'</span>'+warnBadge(warns);
   return;}
  if(bytes.length%128)
-  warns.push(bytes.length+" 字节不是 128 的整数倍，按 "+nb+" 块解析");
+  warns.push(tr("warn_not_multiple",{n:bytes.length,m:nb}));
  var d=lightDecode(bytes);
  var rec={id:"(粘贴解析)",name:d.product_name||"(未命名)",brand:d.manufacturer||"—",model:"—",
   interface:(d.hdmi_spec?"hdmi"+d.hdmi_spec:(d.displayid?"dp":"unknown")),
@@ -744,7 +1053,7 @@ function parsePaste(){
   blocks:blocks,decoded:d,checksum_ok:true,
   source_file:"—",raw_file:"—",format:"pasted",notes:"粘贴解析"};
  CUR=rec;CURSRC="paste";renderSum();
- $("pmsg").innerHTML='<span class="badge b-ok">已解析 '+nb+' 块 / '+bytes.length+' 字节，校验和 OK</span>'+warnBadge(warns);
+ $("pmsg").innerHTML='<span class="badge b-ok">'+esc(tr("msg_parsed",{n:nb,b:bytes.length}))+'</span>'+warnBadge(warns);
  if(ps)ps.style.display="";
  var sr=$("sumPanel").getBoundingClientRect();if(sr.top<0||sr.bottom>innerHeight)$("sumPanel").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
@@ -763,14 +1072,14 @@ function clearPaste(){ $("edidhex").value=""; $("pmsg").innerHTML="";
 function pasteMetaHTML(){
   var d=CUR.decoded||{},e=CUR.edid_version.split(".");
   function kv(k,v){var e=(v==="—"||v===""||v==null);return '<dt'+(e?' class="empty"':'')+'>'+esc(k)+'</dt><dd'+(e?' class="empty"':'')+'>'+(e?"—":v)+'</dd>'}
-  return [kv("来源",'<span class="badge b-warn">粘贴解析</span>'),
+  return [kv(T("kv_source"),'<span class="badge b-warn">'+esc(T("badge_paste"))+'</span>'),
    kv("manufacturer",esc(d.manufacturer||"—")),
    kv("product_code",esc(d.product_code||"—")),
    kv("product_name",esc(d.product_name||"—")),
    kv("serial_number",esc(d.serial_number||"—")),
-   kv("EDID 版本",esc(CUR.edid_version)+"（"+(parseInt(e[0],10)>1?"EDID 1.4":"EDID 1.3 及更早")+"）"),
-   kv("blocks",CUR.block_count+" 块（"+CUR.block_count*128+" 字节）"),
-   kv("checksum",'<span class="badge b-'+(CUR.checksum_ok?"ok":"bad")+'">'+(CUR.checksum_ok?"每块校验和 OK":"存在校验和错误")+"</span>"),
+   kv(T("kv_edid_ver"),esc(CUR.edid_version)+tr("ver_paren",{v:parseInt(e[0],10)>1?"EDID 1.4":T("edid_13_older")})),
+   kv("blocks",tr("unit_blocks_bytes",{n:CUR.block_count,b:CUR.block_count*128})),
+   kv("checksum",'<span class="badge b-'+(CUR.checksum_ok?"ok":"bad")+'">'+(CUR.checksum_ok?T("ck_ok"):T("ck_bad"))+"</span>"),
    kv("interface",'<span class="badge b-'+esc(CUR.interface)+'">'+esc(CUR.interface)+"</span>"),
    kv("hdmi_spec",d.hdmi_spec?("HDMI "+esc(d.hdmi_spec)):"—"),
    kv("max_tmds_clock",d.max_tmds_clock!=null?d.max_tmds_clock+" MHz":"—")].join("");}
@@ -783,16 +1092,16 @@ function copySum(){
  parts.push(tt.innerText.replace(/[ 	]+/g," ").replace(/\s+$/,""));
  var dl=$("metaBody").querySelector("dl.kv");
  if(dl){var dts=dl.querySelectorAll("dt"),dds=dl.querySelectorAll("dd");
-  parts.push("");parts.push("【元数据】");
+  parts.push("");parts.push(T("sec_meta"));
   for(var i2=0;i2<dts.length&&i2<dds.length;i2++)parts.push(dts[i2].innerText+" : "+dds[i2].innerText.replace(/\s+/g," "));}
  var ul=$("sumBody").querySelector(".detail");
  if(ul){var lis=ul.querySelectorAll("li");
-  parts.push("");parts.push("【可读摘要】");
+  parts.push("");parts.push(T("sec_summary"));
   for(var i3=0;i3<lis.length;i3++)parts.push("- "+lis[i3].innerText.replace(/\s+/g," ").replace(/^- /,""));}
- parts.push("");parts.push("（blocks hex 见页面，此处不复制）");
+ parts.push("");parts.push(T("copy_note"));
  var txt=parts.join(NL);
- function mark(ok){var b=$("copyBtn");if(!b)return;b.textContent=ok?"已复制":"复制失败";
-  setTimeout(function(){b.textContent="复制摘要"},1400)}
+ function mark(ok){var b=$("copyBtn");if(!b)return;b.textContent=ok?T("copy_ok"):T("copy_fail");
+  setTimeout(function(){b.textContent=T("btn_copy_sum")},1400)}
  function fb(){var ta=document.createElement("textarea");ta.value=txt;
   ta.style.cssText="position:fixed;left:-9999px;top:0";document.body.appendChild(ta);ta.select();
   var ok=false;try{ok=document.execCommand("copy")}catch(e){}
@@ -802,58 +1111,58 @@ function copySum(){
 
 /* 共用摘要区渲染 */
 function resetTop(){
-  $("sumTitle").innerHTML='③ 可读摘要 <span class="hint">— 点下方表格任一记录查看</span>';
+  $("sumTitle").innerHTML=T("sum_title_num")+' <span class="hint">'+T("sum_hint")+'</span>';
   $("sumBody").innerHTML="";
-  $("metaBody").innerHTML='<span class="hint">点下方表格任一记录查看</span>';
+  $("metaBody").innerHTML='<span class="hint">'+esc(T("click_hint"))+'</span>';
 }
 
 function renderSum(){
   if(!CUR){resetTop();return}
   var lib=CURSRC!=="paste";
-  $("sumTitle").innerHTML=(lib?"③ 可读摘要 · 库内记录 ":"③ 可读摘要 · 粘贴解析 ")+'<span class="mono">'+esc(CUR.id==="(粘贴解析)"?(CUR.decoded&&CUR.decoded.product_name||""):CUR.id)+'</span>'
-    +' <span class="hint">'+(lib?"点下方表格任意行切换":"未写入数据库")+'</span>'
-    +'<button id="copyBtn" onclick="copySum()" title="把标题、元数据与可读摘要复制为纯文本">复制摘要</button>'
+  $("sumTitle").innerHTML=(lib?T("sum_title_lib"):T("sum_title_paste"))+'<span class="mono">'+esc(CUR.id==="(粘贴解析)"?(CUR.decoded&&CUR.decoded.product_name||""):CUR.id)+'</span>'
+    +' <span class="hint">'+(lib?T("hint_switch"):T("hint_not_saved"))+'</span>'
+    +'<button id="copyBtn" onclick="copySum()" title="'+esc(T("copy_sum_tt"))+'">'+T("btn_copy_sum")+'</button>'
     ;
   $("sumBody").innerHTML=capSummaryHTML();
   $("metaBody").innerHTML='<dl class="kv hideempty">'+(lib?libMetaHTML():pasteMetaHTML())+'</dl>'
-    +'<h4 style="margin:12px 0 4px">blocks hex（'+CUR.block_count+' 块）</h4>'+blocksHexHTML()
+    +'<h4 style="margin:12px 0 4px">'+esc(tr("h4_blocks",{n:CUR.block_count}))+'</h4>'+blocksHexHTML()
     ;
 }
 
-function capSummaryHTML(){if(!CUR)return"<div class='hint'>无记录</div>";var out=[],hx=CUR.blocks.join("");
+function capSummaryHTML(){if(!CUR)return"<div class='hint'>"+esc(T("msg_no_record"))+"</div>";var out=[],hx=CUR.blocks.join("");
  var B=hex2bytes(hx);
  // preferred timing：优先用记录里已解码的 timing 字段，缺失时自算兜底
  var best=(CUR.decoded&&CUR.decoded.preferred_timing)?(CUR.decoded.preferred_timing.h+"×"+CUR.decoded.preferred_timing.v+" @ "+Math.round(CUR.decoded.preferred_timing.hz*10)/10+" Hz"):null;
  if(!best){for(var o=54;o<=108;o+=18){var s=dtdStr(B,o);if(s){best=s;break;}}}
- if(best)out.push("<b>preferred timing（最佳分辨率）</b>: "+best);
+ if(best)out.push("<b>"+T("lbl_pref_timing")+"</b>: "+best);
  var mx=CUR.decoded&&CUR.decoded.max_resolution;
- if(mx)out.push("<b>最大支持分辨率</b>: "+mx[0]+"×"+mx[1]);
+ if(mx)out.push("<b>"+T("lbl_max_res")+"</b>: "+mx[0]+"×"+mx[1]);
  var vic=CUR.decoded&&CUR.decoded.vic_list;
- if(vic&&vic.length)out.push("<b>CTA VIC 列表</b>: "+esc(vic.join(", ")));
+ if(vic&&vic.length)out.push("<b>"+T("lbl_vic_list")+"</b>: "+esc(vic.join(", ")));
  var amc=CUR.decoded&&CUR.decoded.audio_max_channels;
- if(amc)out.push("<b>音频最大声道</b>: "+amc);
+ if(amc)out.push("<b>"+T("lbl_audio_ch")+"</b>: "+amc);
  var dk=CUR.decoded||{};
  var di=dk.displayid;
  if(di&&di.timings&&di.timings.length){
   var ts=di.timings.slice().sort(function(a,b){return b.hz-a.hz});
   var maxhz=ts[0].hz;
-  out.push("<b>DisplayID "+esc(di.version||"")+" 高刷模式</b>: "+esc(ts.map(function(t){return t.h+"×"+t.v+"@"+(Math.round(t.hz*10)/10)+(t.pclk_mhz?" ("+Math.round(t.pclk_mhz)+"MHz)":"")}).join("、")));
-  out.push("<b>最高刷新率</b>: "+(Math.round(maxhz*10)/10)+" Hz");
+  out.push("<b>"+esc(tr("lbl_did_high",{v:di.version||""}))+"</b>: "+esc(ts.map(function(t){return t.h+"×"+t.v+"@"+(Math.round(t.hz*10)/10)+(t.pclk_mhz?" ("+Math.round(t.pclk_mhz)+"MHz)":"")}).join(T("sep_cn"))));
+  out.push("<b>"+T("lbl_max_hz")+"</b>: "+(Math.round(maxhz*10)/10)+" Hz");
  }
  var mp=maxPclk();
- if(mp)out.push("<b>最大像素时钟</b>: "+mp.mhz+" MHz（"+mp.src+"）");
- if(dk.native_vic!=null)out.push("<b>原生视频格式（VIC）</b>: "+dk.native_vic);
- if(dk.deep_color&&dk.deep_color.length)out.push("<b>深色能力</b>: "+esc(dk.deep_color.join("、")));
+ if(mp)out.push("<b>"+T("lbl_max_pclk")+"</b>: "+esc(tr("max_pclk_val",{v:mp.mhz,src:mp.src})));
+ if(dk.native_vic!=null)out.push("<b>"+T("lbl_native_vic")+"</b>: "+dk.native_vic);
+ if(dk.deep_color&&dk.deep_color.length)out.push("<b>"+T("lbl_deep_color")+"</b>: "+esc(dk.deep_color.join(T("sep_cn"))));
  var lim="";for(var o=108;o<=126;o+=18){var d=desc18(B.slice(o,o+18));if(d)lim+="<li>"+esc(d)+"</li>";}
- if(lim)out.push("<b>描述符</b>: <ul style='margin:2px 0'>"+lim+"</ul>");
+ if(lim)out.push("<b>"+T("lbl_desc")+"</b>: <ul style='margin:2px 0'>"+lim+"</ul>");
  var edid=CUR.edid_version;
- out.push("<b>EDID 版本</b>: "+edid+"，"+CUR.block_count+" blocks");
+ out.push("<b>"+T("kv_edid_ver")+"</b>: "+esc(tr("edid_ver_line",{v:edid,n:CUR.block_count})));
  // 扩展块逐个扫
  for(var n=1;n<CUR.blocks.length;n++){
   var s=n*128,E=B.slice(s,s+128),tag=E[0];
   if(tag===0x02){ // CTA-861
    var caps=[];var dt=E[3];
-   if(dt&0x40)caps.push("basic audio 声明");
+   if(dt&0x40)caps.push(T("cap_basic_audio"));
    if(dt&0x20)caps.push("YCbCr 4:2:2");
    if(dt&0x10)caps.push("YCbCr 4:4:4");
    var dtdOff=E[2]&0x7F; // DTD 起始偏移
@@ -863,9 +1172,9 @@ function capSummaryHTML(){if(!CUR)return"<div class='hint'>无记录</div>";var 
   if(len===0)break;
   if(tag2===1)nAud+=len/3;else if(tag2===2)nVid+=len;else if(tag2===3)nVsd++;else nExt++;
   i4+=len+1;}
- if(nAud)caps.push("audio 格式 ×"+nAud);
- if(nVid)caps.push("video 格式 ×"+nVid);
- if(nVsd+nExt)caps.push("厂商/扩展块 ×"+(nVsd+nExt));
+ if(nAud)caps.push(tr("cap_audio_fmt",{n:nAud}));
+ if(nVid)caps.push(tr("cap_video_fmt",{n:nVid}));
+ if(nVsd+nExt)caps.push(tr("cap_vendor_ext",{n:nVsd+nExt}));
    if(dtdOff>4&&dtdOff<128)caps.push("DTD ×"+Math.floor((127-dtdOff)/18));
    // VSDB OUI 扫描
    var raw=E.join(",");
@@ -875,48 +1184,48 @@ function capSummaryHTML(){if(!CUR)return"<div class='hint'>无记录</div>";var 
     if(E[k]===0xC4&&E[k+1]===0x5D&&E[k+2]===0xD8)hf.push(k);}
    var vsInfo="";
    if(vsdb.length){var addr=vsdb[0]+3;var mtds=E[addr+1]?E[addr+1]*5:"";
-    vsInfo="HDMI VSDB（00-0C-03，HDMI 1.4 spec 声明）存在"+(mtds?"，max TMDS "+mtds+" MHz":"");}
-   var hfInfo=hf.length?"HF-VSDB（C4-5D-D8，HDMI 2.0 spec 声明）存在":"";
+    vsInfo=tr("vsdb_present",{m:mtds?tr("vsdb_tmds",{v:mtds}):""});}
+   var hfInfo=hf.length?T("hf_present"):"";
    var hdmiSpec=(CUR.interface==="hdmi2.1")?"2.1":(CUR.decoded?CUR.decoded.hdmi_spec:null);
    var specTxt=hdmiSpec?("HDMI "+hdmiSpec):({dp:"DisplayPort"}[CUR.interface]||CUR.interface);
    var tmdsRate=null;
    if(hdmiSpec){var hf=(CUR.decoded||{}).hdmi_forum_vsdb;if(hf&&hf.max_tmds_char_rate_mhz)tmdsRate=hf.max_tmds_char_rate_mhz;
      else if((CUR.decoded||{}).max_tmds_clock)tmdsRate=(CUR.decoded||{}).max_tmds_clock;}
-   out.push("<b>接口规格</b>: "+esc(specTxt)+(tmdsRate?"&nbsp;&nbsp;max TMDS "+tmdsRate+" MHz":""));
+   out.push("<b>"+T("lbl_iface_spec")+"</b>: "+esc(specTxt)+(tmdsRate?"&nbsp;&nbsp;max TMDS "+tmdsRate+" MHz":""));
    if(vsInfo)out.push(esc(vsInfo));if(hfInfo)out.push(esc(hfInfo));
-   if(caps.length)out.push("<b>CTA-861 能力</b>: "+esc(caps.join("、")));
+   if(caps.length)out.push("<b>"+T("lbl_cta_caps")+"</b>: "+esc(caps.join(T("sep_cn"))));
  } else if(n>0){
-     var EXT_NAME={0x02:"CTA-861",0x0A:"DI-EXT",0x10:"VTDB",0x20:"视频时序扩展",0x40:"DI-EXT",
-       0x50:"LS-EXT",0x60:"DPVL",0x70:"DisplayID",0xA7:"厂商自定义",0xAF:"厂商自定义",0xF0:"Display Device Data"};
+     var EXT_NAME={0x02:"CTA-861",0x0A:"DI-EXT",0x10:"VTDB",0x20:T("ext_video_timing"),0x40:"DI-EXT",
+       0x50:"LS-EXT",0x60:"DPVL",0x70:"DisplayID",0xA7:T("ext_vendor"),0xAF:T("ext_vendor"),0xF0:"Display Device Data"};
      var en=EXT_NAME[tag];
      if(tag===0x70){
        var dv=(CUR.decoded||{}).displayid;
-       out.push("<b>扩展块 "+n+"</b>: DisplayID"+(dv&&dv.version?" "+dv.version:"")+" 扩展块"+(dv&&dv.timings&&dv.timings.length?"（"+dv.timings.length+" 个时序）":""));
-     } else if(en) out.push("<b>扩展块 "+n+"</b>: "+en+" 扩展块");
-     else out.push("<b>扩展块 "+n+"</b>: tag 0x"+("0"+tag.toString(16)).slice(-2)+"（未识别）");
+       out.push("<b>"+esc(tr("ext_did",{n:n,v:dv&&dv.version?" "+dv.version:"",t:dv&&dv.timings&&dv.timings.length?tr("ext_timings",{n:dv.timings.length}):""}))+"</b>");
+     } else if(en) out.push("<b>"+esc(tr("ext_block_named",{n:n,name:en}))+"</b>");
+     else out.push("<b>"+esc(tr("ext_block_unknown",{n:n,tag:("0"+tag.toString(16)).slice(-2)}))+"</b>");
     }}
  // 物理与来源补充
  var d=CUR.decoded||{};
- if(d.physical_size_cm)out.push("<b>物理尺寸</b>: "+esc(d.physical_size_cm.join(" × "))+" cm（对角约 "+(Math.round(Math.sqrt(d.physical_size_cm[0]*d.physical_size_cm[0]+d.physical_size_cm[1]*d.physical_size_cm[1])/2.54*10)/10)+"″）");
- out.push("<div class='hint'>摘要为展示级解析（本页即时计算），仅供参考。</div>");
+ if(d.physical_size_cm)out.push("<b>"+T("lbl_phys_size")+"</b>: "+esc(tr("phys_size_val",{v:d.physical_size_cm.join(" × "),d:Math.round(Math.sqrt(d.physical_size_cm[0]*d.physical_size_cm[0]+d.physical_size_cm[1]*d.physical_size_cm[1])/2.54*10)/10})));
+ out.push("<div class='hint'>"+esc(T("sum_disclaimer"))+"</div>");
  return "<div class='detail' style='background:#f6faff'><ul style='margin:4px 0 2px;padding-left:18px'>"
   +out.map(function(x){return "<li>"+x+"</li>"}).join("")+"</ul></div>";}
 
 /* 编辑 */
 function showEdit(){if(!CUR)return;var e=$("editbox");
  function fld(id,label,val){return '<div class="fld"><label>'+label+'</label><input id="'+id+'" value="'+esc(val==null?"":val)+'"></div>'}
- e.innerHTML="<h3>编辑 "+esc(CUR.id)+"</h3>"
+ e.innerHTML="<h3>"+esc(tr("edit_title",{id:CUR.id}))+"</h3>"
   +fld("eName","name",CUR.name)+fld("eIf","interface",CUR.interface)
   +fld("eOrig","source_origin",CUR.source_origin)+fld("eCap","captured_at",CUR.captured_at)
   +'<div class="fld"><label>notes</label><textarea id="eNotes">'+esc(CUR.notes||"")+"</textarea></div>"
-  +'<div class="hint">blocks / decoded 为解码派生字段，只读。</div>'
-  +'<div style="margin:8px 0"><button class="pri" onclick="applyEdit()">应用到本地视图</button>'
-  +'<button onclick="$(&quot;editbox&quot;).style.display=&quot;none&quot;">取消</button><span id="eMsg"></span></div>';
+  +'<div class="hint">'+esc(T("edit_readonly"))+'</div>'
+  +'<div style="margin:8px 0"><button class="pri" onclick="applyEdit()">'+esc(T("btn_apply"))+'</button>'
+  +'<button onclick="$(&quot;editbox&quot;).style.display=&quot;none&quot;">'+esc(T("btn_cancel"))+'</button><span id="eMsg"></span></div>';
  showTab("editbox");}
 function applyEdit(){CUR.name=$("eName").value;CUR.interface=$("eIf").value;
  CUR.source_origin=$("eOrig").value||null;
  CUR.captured_at=$("eCap").value||null;CUR.notes=$("eNotes").value;
- $("eMsg").innerHTML='<span class="okmsg">已应用到当前视图</span>';
+ $("eMsg").innerHTML='<span class="okmsg">'+esc(T("msg_applied"))+'</span>';
  render();showDetail(CUR.id);}
 
 /* 导出 */
@@ -929,8 +1238,8 @@ function exportAll(){dl("records.jsonl",RECS.map(function(r){return JSON.stringi
 function hexToks(t){var s=String(t).replace(/EDID\[0x[0-9a-fA-F]+\]/g," ").replace(/0[xX]/g," ");
  return s.match(/[0-9a-fA-F]{2}/g)||[];}
 function checkBlocks(bytes){var errs=[],n=Math.floor(bytes.length/128);
- if(bytes.length%128)errs.push("长度 "+bytes.length+" 不是 128 的整数倍");
- if(bytes[0]!==0||bytes[1]!==0xFF)errs.push("签名头不是 00 FF FF FF FF FF FF 00");
+ if(bytes.length%128)errs.push(tr("chk_len",{n:bytes.length}));
+ if(bytes[0]!==0||bytes[1]!==0xFF)errs.push(T("chk_sig"));
  for(var b=0;b<n;b++){var s=0;for(var i=0;i<128;i++)s=(s+bytes[b*128+i])&0xFF;
   if(s)errs.push("block "+b+" checksum BAD (sum="+s+")");}
  return{n:n,errs:errs};}

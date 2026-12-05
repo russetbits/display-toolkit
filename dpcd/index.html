@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DPCD 速查与解析</title>
+<title data-i18n="title">DPCD 速查与解析</title>
 <link rel="icon" href="data:,">
 <style>
 :root{--bg:#f5f7fa;--card:#fff;--bd:#d8dee8;--tx:#1c2733;--ac:#1a63c9;--ok:#157a3f;--warn:#b35c00;--bad:#c0392b}
@@ -62,39 +62,432 @@ header .nav a:hover{opacity:1;text-decoration:underline}
 header .nav a.cur{opacity:.5;cursor:default}
 header .nav a.cur:hover{text-decoration:none}
 </style></head><body>
-<header><h1>DPCD 速查与解析</h1><span class="sub">DisplayPort 2.1a 寄存器与能力解析</span><span class="nav"><a href="../edid/">EDID 数据库</a><a href="../dpcd/" class="cur">DPCD 速查</a><a href="../timing/">时序计算器</a><a href="../">首页</a></span></header>
+<header><h1 data-i18n="title">DPCD 速查与解析</h1><span class="sub" data-i18n="subtitle">DisplayPort 2.1a 寄存器与能力解析</span><span class="nav"><a href="../edid/" data-i18n="nav_edid">EDID 数据库</a><a href="../dpcd/" class="cur" data-i18n="nav_dpcd">DPCD 速查</a><a href="../timing/" data-i18n="nav_timing">时序计算器</a><a href="../" data-i18n="nav_home">首页</a><a href="javascript:void(0)" onclick="setLang(LANG==='zh'?'en':'zh')" id="langBtn" style="margin-left:10px;padding:1px 8px;border:1px solid rgba(255,255,255,.5);border-radius:4px">EN</a></span></header>
 <main>
 
 <div class="panel">
-  <h2>① 粘贴 sink 的 DPCD dump 解析</h2>
-  <textarea id="dump" placeholder="支持三种格式：
+  <h2 data-i18n="panel1">① 粘贴 sink 的 DPCD dump 解析</h2>
+  <textarea id="dump" data-i18n-ph="dump_ph" placeholder="支持三种格式：
   ① i2cdump / sysfs 十六进制表：  00: 14 0a 84 01 00 00 00 00 ...
   ② 带地址段：                    00000: 14 0a 84 01 ...
   ③ 连续 hex 串：                  140a840100000000...
 
 （RF 寄存器从 00000h 起连续排列时最省事；省略行首地址时按第 1 行起始地址累计）"></textarea>
   <div class="row">
-    <button onclick="doParse()">解析</button>
-    <button class="ghost" onclick="loadSample()">填入样例</button>
-    <button class="ghost" onclick="copyPrompt()">复制 AI 解读提示词</button>
-    <button class="ghost" onclick="document.getElementById('dump').value='';document.getElementById('result').innerHTML='';">清空</button>
+    <button onclick="doParse()" data-i18n="parse">解析</button>
+    <button class="ghost" onclick="loadSample()" data-i18n="sample">填入样例</button>
+    <button class="ghost" onclick="copyPrompt()" data-i18n="prompt">复制 AI 解读提示词</button>
+    <button class="ghost" onclick="document.getElementById('dump').value='';document.getElementById('result').innerHTML='';" data-i18n="clear">清空</button>
     <span class="hint" id="pmsg"></span>
   </div>
   <div id="result" style="margin-top:12px"></div>
 </div>
 
 <div class="panel" id="panelFields">
-  <h2>② 寄存器速查（DP 2.1a，<span id="tot">-</span> 项）</h2>
+  <h2><span data-i18n="panel2a">② 寄存器速查（DP 2.1a，</span><span id="tot">-</span><span data-i18n="panel2b">项）</span></h2>
   <div class="row" style="margin-top:0">
-    <input id="srch" placeholder="搜索寄存器名 / 地址，如 MSTM、00200" oninput="renderFields()">
-    <span class="hint" id="hit">点击行展开 spec 位定义与说明</span>
+    <input id="srch" data-i18n-ph="srch_ph" placeholder="搜索寄存器名 / 地址，如 MSTM、00200" oninput="renderFields()">
+    <span class="hint" id="hit" data-i18n="hit">点击行展开 spec 位定义与说明</span>
   </div>
   <div style="max-height:560px;overflow:auto;margin-top:9px" id="fields"></div>
 </div>
 
-<button id="totop" onclick="window.scrollTo(0,0)" title="回到顶部">↑</button>
+<button id="totop" onclick="window.scrollTo(0,0)" data-i18n-title="totop" title="回到顶部">↑</button>
 </main>
 <script src="fields.js"></script>
+<script>
+/* ---- i18n：文案字典与语言切换 ---- */
+var I18N={
+zh:{
+ title:"DPCD 速查与解析",
+ subtitle:"DisplayPort 2.1a 寄存器与能力解析",
+ nav_edid:"EDID 数据库",
+ nav_dpcd:"DPCD 速查",
+ nav_timing:"时序计算器",
+ nav_home:"首页",
+ panel1:"① 粘贴 sink 的 DPCD dump 解析",
+ dump_ph:"支持三种格式：\n① i2cdump / sysfs 十六进制表：  00: 14 0a 84 01 00 00 00 00 ...\n② 带地址段：                    00000: 14 0a 84 01 ...\n③ 连续 hex 串：                  140a840100000000...\n\n（RF 寄存器从 00000h 起连续排列时最省事；省略行首地址时按第 1 行起始地址累计）",
+ parse:"解析",
+ sample:"填入样例",
+ prompt:"复制 AI 解读提示词",
+ clear:"清空",
+ panel2a:"② 寄存器速查（DP 2.1a，",
+ panel2b:"项）",
+ srch_ph:"搜索寄存器名 / 地址，如 MSTM、00200",
+ hit:"点击行展开 spec 位定义与说明",
+ hit_q:"点击行看明细",
+ totop:"回到顶部",
+ yes:"支持",
+ no:"不支持",
+ copy_ok:"提示词已复制（含 dump），可贴到任意 AI 助手做深度解读",
+ parse_err:"没解析到十六进制字节，请检查格式。",
+ parsed:"已解析",
+ undef_rev:"未定义",
+ yes_s:"是",
+ no_s:"否",
+ done:"完成",
+ not_done:"未完成",
+ valid:"有效",
+ invalid:"无效",
+ no_err:"无错误",
+ none:"无",
+ not_ready:"未就绪",
+ reserved_val:"保留值 ",
+ undefined_w:"未定义",
+ lbl_rate:"最大链路速率",
+ lbl_lanes:"lane 数",
+ lbl_ssc:"SSC 扩频",
+ ssc_on:"支持（MAX_DOWNSPREAD）",
+ lbl_tps4:"TPS4 训练模式",
+ lbl_coding:"主链路编码",
+ no_128:"无 128b/132b",
+ lbl_dfp:"下游端口数（DFP）",
+ lbl_msa:"MSA 时间参数忽略",
+ lbl_cec_tunnel:"CEC 隧道",
+ lbl_uhbr:"128b/132b 支持速率（UHBR）",
+ no_uhbr:"未报告任何 UHBR 速率",
+ lbl_audio:"音频端点数量",
+ lbl_dsc:"DSC 解码",
+ lbl_dsc_ver:"DSC 算法版本",
+ lbl_link_training:"链路训练状态",
+ lbl_rx_sync:"接收端口同步",
+ lbl_iv:"中断向量 ",
+ no_event:"无事件",
+ lbl_dsc_status:"接收端 DSC 状态",
+ lbl_alpm:"ALPM/ARP 状态",
+ dev_source:"源设备",
+ dev_sink:"Sink 设备",
+ dev_branch:"Branch 设备",
+ lbl_oui:"IEEE OUI（{dev}）",
+ oui_unwritten:"未写入",
+ oui_not_provided:"设备未提供（读回全 0）",
+ oui_incomplete:"dump 中该 OUI 字节不全，不做补零猜测",
+ lbl_devname:"设备标识（{dev}）",
+ devname_stop:"后续字节非 ASCII，已在此停止",
+ lbl_hwver:"硬件版本（{dev}）",
+ major_minor:"（主.次）",
+ fw_only_major:"（仅主版本，次版本未给出）",
+ fw_only_minor:"仅次版本 {v}，主版本未给出",
+ lbl_fwver:"固件/软件版本（{dev}）",
+ lbl_sb:"Sideband 消息缓冲",
+ sb_up_write:"上游只写区 DOWN_REQ/UP_REP ",
+ sb_down_read:"下游写入待读区 DOWN_REP/UP_REQ ",
+ sb_bytes:" 字节",
+ lbl_pr_err:"面板重放错误状态",
+ pr_err_crc:"活动画面 CRC 校验失败",
+ pr_err_refbuf:"参考帧缓冲区存储错误",
+ pr_err_vsc:"PR 用 VSC SDP 不可纠正错误",
+ pr_err_asdp:"自适应同步 SDP 缺失且未禁用",
+ lbl_pr_state:"面板重放状态",
+ pr_off:"禁用或未激活",
+ pr_enter:"进入（画面捕获进 RFB）",
+ pr_active:"活动（从 RFB 显示）",
+ pr_reserved:"保留值",
+ pr_dev_err:"设备内部错误",
+ pr_warn_off:"需源端关闭 PR 功能",
+ lbl_frame_lock:"帧锁定状态",
+ fl_locked:"已与源端锁定",
+ fl_glide:"正以 VTotal 目标滑行",
+ fl_auto:"已获准自控帧率",
+ fl_relock:"正在重新锁定",
+ fl_invalid:"状态位无效",
+ lbl_pr_echo:"最近 PR VSC SDP 回显",
+ lbl_cec_cap:"协议转换器 CEC 能力",
+ cec_listen:"CEC 监听",
+ cec_multi_la:"可处理多个逻辑地址",
+ lbl_cec_flag:"CEC Tunneling 标志",
+ cec_rx_valid:"RX 消息有效",
+ cec_rx_overflow:"RX 溢出",
+ cec_tx_sent:"TX 已发送",
+ cec_line_err:"线路错误",
+ cec_addr_nack:"地址 NACK",
+ cec_data_nack:"数据 NACK",
+ lbl_tmds_err:"下游 HDMI TMDS CH{ch} 错误",
+ tmds_over100:"超过 100 次",
+ tmds_over10:"超过 10 次",
+ tmds_over3:"超过 3 次",
+ tmds_ok:"未超限",
+ lbl_hdmi_cfg:"HDMI 链路配置",
+ hdmi_frl_done:"FRL 训练完成",
+ hdmi_frl_pending:"FRL 训练未完成",
+ trained_bw:"已训练带宽 ",
+ mask_zero:"掩码全为 0",
+ bw_not_trained:"训练未完成，不解读带宽掩码",
+ mode_frl:"模式 FRL ",
+ mode_tmds:"模式 TMDS（不经 FRL，不解读 bit7 与带宽掩码）",
+ lbl_frl_lane_err:"下游 FRL 错误 Lane",
+ frl_over3:"超过 3 个错误",
+ frl_over10:"超过 10 个错误",
+ frl_over100:"超过 100 个错误",
+ frl_not_reported:"未上报",
+ lbl_hdmi_tx:"HDMI 发送端状态",
+ lbl_frl1:"FRL 链路配置 1",
+ lbl_frl2:"FRL 链路配置 2",
+ bw_unspecified:"未指定",
+ bw_reserved:"保留值",
+ hdmi_link_on:"HDMI 链路已使能",
+ hdmi_link_off:"HDMI 链路未使能",
+ off_badge:"关闭",
+ frl_on:"FRL 模式已启用",
+ frl_off:"FRL 模式未启用",
+ src_ctrl:"源控制模式",
+ concurrent:"并发链路建立",
+ irq_hpd:"发送端状态上报为 IRQ_HPD",
+ req_bw:"请求带宽档位 ",
+ no_frl_bw:"未启用 FRL，不解读带宽档位",
+ reserved_111:"保留值 111b",
+ allow_bw_mask:"允许训练带宽掩码 ",
+ train_mode:"训练方式 ",
+ lbl_margin_cap:"余量测量能力",
+ margin_reserved:"modes=00b（保留值），未启用余量测量",
+ margin_hw:"仅硬件模式",
+ margin_sw:"仅软件模式",
+ margin_hw_sw:"硬件与软件模式",
+ margin_multi:"多 lane 同时测量",
+ ivm_min:"电压余量返回高低最小值",
+ ivm_one:"电压余量只返回高或低其中一个",
+ ivm_both:"同时返回高低电压余量",
+ margin_timing:"支持时间余量",
+ margin_destructive:"破坏性时间余量",
+ margin_all_rate:"全速率测量",
+ lbl_margin_status:"余量测量状态",
+ mstat_none:"无测试进行中（可发起新测量）",
+ mstat_running:"正在执行所请求的测量",
+ mstat_done:"已完成且无错误（结果有效）",
+ mstat_err:"已完成但存在错误",
+ alpm_aux_timeout:"AUX 唤醒锁定超时",
+ alpm_arp:"ARP 刷新请求",
+ alpm_auxless:"AUX-less 锁定超时",
+ alpm_phy_sleep:"检测到 ML_PHY_SLEEP",
+ dsc_rc_under:"RC 缓冲下溢",
+ dsc_rc_over:"RC 缓冲上溢",
+ dsc_chunk_err:"chunk 长度错误",
+ cap_ver:"DPCD 版本",
+ undef_val:"（未定义值）",
+ cap_rate:"最大速率 ",
+ cap_bw:"带宽 ",
+ cap_eff:"（有效 {v} Gbps）",
+ cap_link:"链路能力",
+ view_raw:"查看已解析原始字节（",
+ bytes_close:" 字节）",
+ sample_filled:"已填入样例（DPCD r1.4 / 5.4 Gbps × 4 lane / DSC / FEC / MST 支持 / 链路训练完成），点「解析」查看。",
+ need_dump:"请先粘贴 dump",
+ copy_fail:"复制失败，请手动选中复制",
+ items:" 项",
+ lbl_bits:"位定义 / Bits:",
+ no_match:"没有匹配的寄存器。试试更短的关键词，或点上面「清空」。",
+ th_addr:"地址",
+ th_reg:"寄存器（spec 原名 + 中文）/ 位定义",
+ hit_count:"命中 ",
+ hit_details:" 项　点击行看明细",
+ parsed_sep:" 行 / ",
+ parsed_bytes:" 字节，地址范围 0x",
+ lane_ready:"CR/EQ/Lock ✓",
+ pr_echo_su:"SU 坐标 ",
+ prompt_text:"你是 DisplayPort 协议工程师。下面是一份 DP sink 的 DPCD 寄存器 dump（VESA DP 2.1a 定义的 DPCD 地址空间）。\n请按 DP 2.1a 规范逐项解读，输出**严格 JSON**（不要 markdown 代码块、不要多余文字），schema：\n{\"dpcd_rev\":\"\",\"max_link_rate_gbps\":0,\"max_lanes\":0,\"link_bandwidth_gbps\":0,\"enhanced_frame\":false,\"ssc\":false,\"coding\":[\"8b/10b\"|\"128b/132b\"],\"mst\":false,\"dsc\":false,\"dsc_version\":\"\",\"fec\":false,\"hdcp13\":false,\"audio_endpoints\":0,\"dfp_count\":0,\"link_training\":{\"lane0\":\"ok|not_ready\",\"lane1\":\"\",\"lane2\":\"\",\"lane3\":\"\",\"interlane_align\":\"done|not_done\",\"in_sync\":true},\"max_resolution_hint\":\"\",\"notes\":[\"\"]}\n规则：只根据 dump 中出现的字节判断；缺失字段填 null；不确定的写进 notes 并标注「未验证」，禁止编造寄存器含义。\n\nDUMP:\n{dump}",
+},
+en:{
+ title:"DPCD Quick Reference & Parser",
+ subtitle:"DisplayPort 2.1a register & capability parser",
+ nav_edid:"EDID Database",
+ nav_dpcd:"DPCD Reference",
+ nav_timing:"Timing Calculator",
+ nav_home:"Home",
+ panel1:"① Paste the sink's DPCD dump to parse",
+ dump_ph:"Three formats supported:\n① i2cdump / sysfs hex table:    00: 14 0a 84 01 00 00 00 00 ...\n② With address segments:        00000: 14 0a 84 01 ...\n③ Continuous hex string:        140a840100000000...\n\n(Easiest when RF registers are contiguous from 00000h; omit leading addresses to accumulate from the first line.)",
+ parse:"Parse",
+ sample:"Load sample",
+ prompt:"Copy AI prompt",
+ clear:"Clear",
+ panel2a:"② Register quick reference (DP 2.1a, ",
+ panel2b:" entries)",
+ srch_ph:"Search register name / address, e.g. MSTM, 00200",
+ hit:"Click a row to expand bit definitions & notes",
+ hit_q:"Click a row for details",
+ totop:"Back to top",
+ yes:"supported",
+ no:"not supported",
+ copy_ok:"Prompt copied (with dump); paste into any AI assistant for deep analysis",
+ parse_err:"No hex bytes parsed, please check the format.",
+ parsed:"Parsed",
+ undef_rev:"undefined",
+ yes_s:"yes",
+ no_s:"no",
+ done:"done",
+ not_done:"not done",
+ valid:"valid",
+ invalid:"invalid",
+ no_err:"no error",
+ none:"none",
+ not_ready:"not ready",
+ reserved_val:"reserved ",
+ undefined_w:"undefined",
+ lbl_rate:"Max link rate",
+ lbl_lanes:"Lanes",
+ lbl_ssc:"SSC spreading",
+ ssc_on:"supported (MAX_DOWNSPREAD)",
+ lbl_tps4:"TPS4 training pattern",
+ lbl_coding:"Main link coding",
+ no_128:"no 128b/132b",
+ lbl_dfp:"Downstream ports (DFP)",
+ lbl_msa:"Ignore MSA timing",
+ lbl_cec_tunnel:"CEC tunneling",
+ lbl_uhbr:"128b/132b supported rates (UHBR)",
+ no_uhbr:"no UHBR rate reported",
+ lbl_audio:"Audio endpoints",
+ lbl_dsc:"DSC decode",
+ lbl_dsc_ver:"DSC version",
+ lbl_link_training:"Link training status",
+ lbl_rx_sync:"Receiver port sync",
+ lbl_iv:"Interrupt vector ",
+ no_event:"no event",
+ lbl_dsc_status:"Receiver DSC status",
+ lbl_alpm:"ALPM/ARP status",
+ dev_source:"Source",
+ dev_sink:"Sink",
+ dev_branch:"Branch",
+ lbl_oui:"IEEE OUI ({dev})",
+ oui_unwritten:"not written",
+ oui_not_provided:"device not provided (reads all 0)",
+ oui_incomplete:"OUI bytes incomplete in dump, no zero-padding guess",
+ lbl_devname:"Device ID ({dev})",
+ devname_stop:" following bytes non-ASCII, stopped here",
+ lbl_hwver:"Hardware revision ({dev})",
+ major_minor:" (major.minor)",
+ fw_only_major:" (major only, minor not given)",
+ fw_only_minor:"minor only {v}, major not given",
+ lbl_fwver:"Firmware/software revision ({dev})",
+ lbl_sb:"Sideband message buffer",
+ sb_up_write:"Upstream write-only DOWN_REQ/UP_REP ",
+ sb_down_read:"Downstream write pending-read DOWN_REP/UP_REQ ",
+ sb_bytes:" bytes",
+ lbl_pr_err:"Panel replay error status",
+ pr_err_crc:"Active stream CRC check failed",
+ pr_err_refbuf:"Reference frame buffer storage error",
+ pr_err_vsc:"Uncorrectable error in PR VSC SDP",
+ pr_err_asdp:"Adaptive sync SDP missing and not disabled",
+ lbl_pr_state:"Panel replay state",
+ pr_off:"Disabled or not active",
+ pr_enter:"Entering (capture into RFB)",
+ pr_active:"Active (display from RFB)",
+ pr_reserved:"Reserved",
+ pr_dev_err:"Device internal error",
+ pr_warn_off:"Source must disable PR",
+ lbl_frame_lock:"Frame lock status",
+ fl_locked:"Locked to source",
+ fl_glide:"Gliding to VTotal target",
+ fl_auto:"Auto frame rate granted",
+ fl_relock:"Re-locking",
+ fl_invalid:"Invalid status bit",
+ lbl_pr_echo:"Last PR VSC SDP echo",
+ lbl_cec_cap:"Converter CEC capability",
+ cec_listen:"CEC snooping",
+ cec_multi_la:"Handles multiple logical addresses",
+ lbl_cec_flag:"CEC tunneling flags",
+ cec_rx_valid:"RX message valid",
+ cec_rx_overflow:"RX overflow",
+ cec_tx_sent:"TX sent",
+ cec_line_err:"Line error",
+ cec_addr_nack:"Address NACK",
+ cec_data_nack:"Data NACK",
+ lbl_tmds_err:"Downstream HDMI TMDS CH{ch} errors",
+ tmds_over100:">100 times",
+ tmds_over10:">10 times",
+ tmds_over3:">3 times",
+ tmds_ok:"under limit",
+ lbl_hdmi_cfg:"HDMI link config",
+ hdmi_frl_done:"FRL training done",
+ hdmi_frl_pending:"FRL training not done",
+ trained_bw:"Trained bandwidth ",
+ mask_zero:"mask all zero",
+ bw_not_trained:"training not done, bandwidth mask not interpreted",
+ mode_frl:"Mode FRL ",
+ mode_tmds:"Mode TMDS (not via FRL, bit7 & bandwidth mask not interpreted)",
+ lbl_frl_lane_err:"Downstream FRL error Lane",
+ frl_over3:">3 errors",
+ frl_over10:">10 errors",
+ frl_over100:">100 errors",
+ frl_not_reported:"not reported",
+ lbl_hdmi_tx:"HDMI transmitter status",
+ lbl_frl1:"FRL link config 1",
+ lbl_frl2:"FRL link config 2",
+ bw_unspecified:"unspecified",
+ bw_reserved:"reserved",
+ hdmi_link_on:"HDMI link enabled",
+ hdmi_link_off:"HDMI link not enabled",
+ off_badge:"off",
+ frl_on:"FRL mode enabled",
+ frl_off:"FRL mode not enabled",
+ src_ctrl:"Source-controlled mode",
+ concurrent:"Concurrent link bringup",
+ irq_hpd:"TX status reported as IRQ_HPD",
+ req_bw:"Requested bandwidth tier ",
+ no_frl_bw:"FRL not enabled, bandwidth tier not interpreted",
+ reserved_111:"reserved 111b",
+ allow_bw_mask:"Allowed training bandwidth mask ",
+ train_mode:"Training mode ",
+ lbl_margin_cap:"Margining capability",
+ margin_reserved:"modes=00b (reserved), margining not enabled",
+ margin_hw:"Hardware only",
+ margin_sw:"Software only",
+ margin_hw_sw:"Hardware & software",
+ margin_multi:"Multi-lane simultaneous",
+ ivm_min:"Voltage margin returns min of high/low",
+ ivm_one:"Voltage margin returns only high or low",
+ ivm_both:"Returns both high and low voltage margin",
+ margin_timing:"Timing margining supported",
+ margin_destructive:"Destructive timing margining",
+ margin_all_rate:"All-rate measurement",
+ lbl_margin_status:"Margining status",
+ mstat_none:"No test in progress (can start new)",
+ mstat_running:"Running requested measurement",
+ mstat_done:"Done, no error (results valid)",
+ mstat_err:"Done with error",
+ alpm_aux_timeout:"AUX wake lock timeout",
+ alpm_arp:"ARP refresh request",
+ alpm_auxless:"AUX-less lock timeout",
+ alpm_phy_sleep:"ML_PHY_SLEEP detected",
+ dsc_rc_under:"RC buffer underrun",
+ dsc_rc_over:"RC buffer overrun",
+ dsc_chunk_err:"chunk length error",
+ cap_ver:"DPCD version",
+ undef_val:" (undefined value)",
+ cap_rate:"Max rate ",
+ cap_bw:"Bandwidth ",
+ cap_eff:" (effective {v} Gbps)",
+ cap_link:"Link capability",
+ view_raw:"View parsed raw bytes (",
+ bytes_close:" bytes)",
+ sample_filled:"Sample loaded (DPCD r1.4 / 5.4 Gbps × 4 lane / DSC / FEC / MST supported / link training done), click \"Parse\".",
+ need_dump:"Please paste a dump first",
+ copy_fail:"Copy failed, please select and copy manually",
+ items:" entries",
+ lbl_bits:"Bits:",
+ no_match:"No matching register. Try a shorter keyword, or click \"Clear\" above.",
+ th_addr:"Address",
+ th_reg:"Register (spec name + note) / bits",
+ hit_count:"Matched ",
+ hit_details:" entries — click a row for details",
+ parsed_sep:" lines / ",
+ parsed_bytes:" bytes, address range 0x",
+ lane_ready:"CR/EQ/Lock ✓",
+ pr_echo_su:"SU coords ",
+ prompt_text:"You are a DisplayPort protocol engineer. Below is a DPCD register dump from a DP sink (DPCD address space defined by VESA DP 2.1a).\nInterpret each item per the DP 2.1a spec and output **strict JSON** (no markdown code block, no extra text), schema:\n{\"dpcd_rev\":\"\",\"max_link_rate_gbps\":0,\"max_lanes\":0,\"link_bandwidth_gbps\":0,\"enhanced_frame\":false,\"ssc\":false,\"coding\":[\"8b/10b\"|\"128b/132b\"],\"mst\":false,\"dsc\":false,\"dsc_version\":\"\",\"fec\":false,\"hdcp13\":false,\"audio_endpoints\":0,\"dfp_count\":0,\"link_training\":{\"lane0\":\"ok|not_ready\",\"lane1\":\"\",\"lane2\":\"\",\"lane3\":\"\",\"interlane_align\":\"done|not_done\",\"in_sync\":true},\"max_resolution_hint\":\"\",\"notes\":[\"\"]}\nRules: judge only from bytes present in the dump; fill missing fields with null; put uncertain items into notes marked \"unverified\"; never invent register meanings.\n\nDUMP:\n{dump}",
+},
+};
+var LANG=localStorage.getItem('lang')||(navigator.language&&navigator.language.indexOf('zh')===0?'zh':'en');
+function t(k){return (I18N[LANG]&&I18N[LANG][k])||k;}
+function tr(k,map){var s=t(k);if(map)for(var q in map)s=s.split("{"+q+"}").join(map[q]);return s;}
+function setLang(l){LANG=l;try{localStorage.setItem('lang',l);}catch(e){}location.reload();}
+function applyI18n(){
+ document.querySelectorAll('[data-i18n]').forEach(function(el){el.textContent=t(el.getAttribute('data-i18n'));});
+ document.querySelectorAll('[data-i18n-ph]').forEach(function(el){el.placeholder=t(el.getAttribute('data-i18n-ph'));});
+ document.querySelectorAll('[data-i18n-title]').forEach(function(el){el.title=t(el.getAttribute('data-i18n-title'));});
+ var lb=document.getElementById('langBtn');if(lb)lb.textContent=LANG==='zh'?'EN':'中文';
+ document.documentElement.lang=LANG==='zh'?'zh-CN':'en';
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applyI18n);else applyI18n();
+</script>
 <script>
 var BY={};            // addr(int) -> byte
 var FMTS=3;
@@ -135,9 +528,9 @@ function doParse(){
   var txt=document.getElementById("dump").value;
   var n=parseDump(txt);
   var out=document.getElementById("result");
-  if(!n){ out.innerHTML='<span class="msg b-bad">没解析到十六进制字节，请检查格式。</span>'; return; }
+  if(!n){ out.innerHTML='<span class="msg b-bad">'+t("parse_err")+'</span>'; return; }
   var minA=Math.min.apply(null,Object.keys(BY).map(Number)), maxA=Math.max.apply(null,Object.keys(BY).map(Number));
-  document.getElementById("pmsg").textContent="已解析 "+n+" 行 / "+Object.keys(BY).length+" 字节，地址范围 0x"+minA.toString(16)+" - 0x"+maxA.toString(16);
+  document.getElementById("pmsg").textContent=t("parsed")+n+t("parsed_sep")+Object.keys(BY).length+t("parsed_bytes")+minA.toString(16)+" - 0x"+maxA.toString(16);
 
   var rev=g(0x00), mr=g(0x01), lc=g(0x02);
   var kv=[];
@@ -146,25 +539,25 @@ function doParse(){
     var jmp=a?('<a class="jump" data-a="'+a+'">'+a+'h</a>'):'';
     kv.push('<div class="k">'+jmp+k+'</div><div>'+v+'</div>');
   }
-  if(rev!=null) add("DPCD_REV", '0x'+rev.toString(16)+' → '+(REV[rev]||"未定义"), "00000");
-  if(mr!=null)  add("最大链路速率", '0x'+mr.toString(16)+(RATE[mr]?(' → '+RATE[mr]+'/lane'):''), "00001");
+  if(rev!=null) add("DPCD_REV", '0x'+rev.toString(16)+' → '+(REV[rev]||t("undef_rev")), "00000");
+  if(mr!=null)  add(t("lbl_rate"), '0x'+mr.toString(16)+(RATE[mr]?(' → '+RATE[mr]+'/lane'):''), "00001");
   if(lc!=null){
-    add("lane 数", (lc&0x1F)+" lane", "00002");
-    add("ENHANCED_FRAME", yn(bl(0x02,7),"支持","不支持"), "00002");
-    add("POST_LT_ADJ_REQ", yn(bl(0x02,5),"支持","不支持"), "00002");
+    add(t("lbl_lanes"), (lc&0x1F)+" lane", "00002");
+    add("ENHANCED_FRAME", yn(bl(0x02,7),t("yes"),t("no")), "00002");
+    add("POST_LT_ADJ_REQ", yn(bl(0x02,5),t("yes"),t("no")), "00002");
   }
   if(g(0x03)!=null){
-    add("SSC 扩频", yn(bl(0x03,0),"支持（MAX_DOWNSPREAD）","不支持"), "00003");
-    add("TPS4 训练模式", yn(bl(0x03,7),"支持","不支持"), "00003");
+    add(t("lbl_ssc"), yn(bl(0x03,0),t("ssc_on"),t("no")), "00003");
+    add(t("lbl_tps4"), yn(bl(0x03,7),t("yes"),t("no")), "00003");
   }
-  if(g(0x06)!=null) add("主链路编码", (bl(0x06,0)?'<span class="badge b-ok">8b/10b</span> ':'')+(bl(0x06,1)?'<span class="badge b-ok">128b/132b</span>':'<span class="badge b-no">无 128b/132b</span>'), "00006");
+  if(g(0x06)!=null) add(t("lbl_coding"), (bl(0x06,0)?'<span class="badge b-ok">8b/10b</span> ':'')+(bl(0x06,1)?'<span class="badge b-ok">128b/132b</span>':'<span class="badge b-no">'+t("no_128")+'</span>'), "00006");
   if(g(0x07)!=null){
-    add("下游端口数（DFP）", (g(0x07)&0x0F), "00007");
-    add("MSA 时间参数忽略", yn(bl(0x07,6),"是","否"), "00007");
+    add(t("lbl_dfp"), (g(0x07)&0x0F), "00007");
+    add(t("lbl_msa"), yn(bl(0x07,6),t("yes_s"),t("no_s")), "00007");
   }
   if(g(0x21)!=null){
-    add("MST", yn(bl(0x21,0),"支持","不支持"), "00021");
-    add("CEC 隧道", yn(bl(0x21,5),"支持","不支持"), "00021");
+    add("MST", yn(bl(0x21,0),t("yes"),t("no")), "00021");
+    add(t("lbl_cec_tunnel"), yn(bl(0x21,5),t("yes"),t("no")), "00021");
   }
   // 128b/132b_SUPPORTED_LINK_RATES @0x02215：1 字节位掩码（对齐 Linux drm_dp_helper.h：UHBR10=BIT(0)、UHBR20=BIT(1)、UHBR13_5=BIT(2)）
   if(g(0x2215)!=null){
@@ -172,27 +565,27 @@ function doParse(){
     if(u&0x01) uhbr.push("UHBR10 (10 Gbps/lane)");
     if(u&0x02) uhbr.push("UHBR20 (20 Gbps/lane)");
     if(u&0x04) uhbr.push("UHBR13.5 (13.5 Gbps/lane)");
-    add("128b/132b 支持速率（UHBR）", uhbr.length?uhbr.join("、"):'<span class="badge b-no">未报告任何 UHBR 速率</span>', "02215");
+    add(t("lbl_uhbr"), uhbr.length?uhbr.join("、"):'<span class="badge b-no">'+t("no_uhbr")+'</span>', "02215");
   }
-  if(g(0x22)!=null) add("音频端点数量", g(0x22), "00022");
-  if(g(0x60)!=null) add("DSC 解码", yn(bl(0x60,0),"支持","不支持"), "00060");
-  if(g(0x61)!=null) add("DSC 算法版本", "0x"+g(0x61).toString(16), "00061");
+  if(g(0x22)!=null) add(t("lbl_audio"), g(0x22), "00022");
+  if(g(0x60)!=null) add(t("lbl_dsc"), yn(bl(0x60,0),t("yes"),t("no")), "00060");
+  if(g(0x61)!=null) add(t("lbl_dsc_ver"), "0x"+g(0x61).toString(16), "00061");
   if(g(0x63)!=null) add("DSC RC buffer size", "0x"+g(0x63).toString(16), "00063");
-  if(g(0x90)!=null) add("FEC", yn(bl(0x90,0),"支持","不支持"), "00090");
+  if(g(0x90)!=null) add("FEC", yn(bl(0x90,0),t("yes"),t("no")), "00090");
   if(g(0x91)!=null) add("FEC_CAPABILITY_1", "0x"+g(0x91).toString(16), "00091");
-  if(g(0xC0)!=null) add("HDCP 1.3", yn(bl(0xC0,0),"支持","不支持"), "000C0");
+  if(g(0xC0)!=null) add("HDCP 1.3", yn(bl(0xC0,0),t("yes"),t("no")), "000C0");
   if(g(0x200)!=null) add("SINK_COUNT", (g(0x200)&0x3F), "00200");
   if(g(0x202)!=null||g(0x203)!=null){
     var lk=[];
     for(var L2=0;L2<4;L2++){
       var reg=L2<2?0x202:0x203, sh=(L2%2)*4;
       var cr=(g(reg)>>sh)&1, eq=(g(reg)>>(sh+1))&1, sl=(g(reg)>>(sh+2))&1;
-      lk.push("Lane"+L2+" "+(cr&&eq&&sl?'<span class="badge b-ok">CR/EQ/Lock ✓</span>':'<span class="badge b-warn">未就绪</span>'));
+      lk.push("Lane"+L2+" "+(cr&&eq&&sl?'<span class="badge b-ok">'+t("lane_ready")+'</span>':'<span class="badge b-warn">'+t("not_ready")+'</span>'));
     }
-    add("链路训练状态", lk.join("　"), "00202");
+    add(t("lbl_link_training"), lk.join("　"), "00202");
   }
-  if(g(0x204)!=null) add("INTERLANE_ALIGN_DONE", yn(bl(0x204,0),"完成","未完成"), "00204");
-  if(g(0x205)!=null) add("接收端口同步", "port0 "+(bl(0x205,0)?'<span class="badge b-ok">in sync</span>':'<span class="badge b-warn">out of sync</span>')+"　port1 "+(bl(0x205,1)?'<span class="badge b-ok">in sync</span>':'<span class="badge b-warn">out of sync</span>'), "00205");
+  if(g(0x204)!=null) add("INTERLANE_ALIGN_DONE", yn(bl(0x204,0),t("done"),t("not_done")), "00204");
+  if(g(0x205)!=null) add(t("lbl_rx_sync"), "port0 "+(bl(0x205,0)?'<span class="badge b-ok">in sync</span>':'<span class="badge b-warn">out of sync</span>')+"　port1 "+(bl(0x205,1)?'<span class="badge b-ok">in sync</span>':'<span class="badge b-warn">out of sync</span>'), "00205");
 
   // DPRX Event Status Indicator（02002h 起）：ESI 版状态寄存器与中断向量
   function p5(n){ var s=n.toString(16).toUpperCase(); return "00000".slice(s.length)+s; }
@@ -206,29 +599,29 @@ function doParse(){
   Object.keys(IV).forEach(function(k){
     var a=Number(k), v=g(a); if(v==null) return;
     var on=[]; for(var i=0;i<8;i++){ if((v>>i)&1 && IV[a][i]!=="RESERVED") on.push(IV[a][i]); }
-    add("中断向量 "+p5(a)+"h", on.length?on.join("、"):'<span class="badge b-no">无事件</span>', p5(a));
+    add(t("lbl_iv")+p5(a)+"h", on.length?on.join("、"):'<span class="badge b-no">'+t("no_event")+'</span>', p5(a));
   });
   if(g(0x200B)!=null){
-    var al=[]; if(bl(0x200B,0))al.push("AUX 唤醒锁定超时"); if(bl(0x200B,1))al.push("ARP 刷新请求");
-    if(bl(0x200B,2))al.push("AUX-less 锁定超时"); if(bl(0x200B,3))al.push("检测到 ML_PHY_SLEEP");
-    add("ALPM/ARP 状态", al.length?al.join("、"):'<span class="badge b-no">无</span>', "0200B");
+    var al=[]; if(bl(0x200B,0))al.push(t("alpm_aux_timeout")); if(bl(0x200B,1))al.push(t("alpm_arp"));
+    if(bl(0x200B,2))al.push(t("alpm_auxless")); if(bl(0x200B,3))al.push(t("alpm_phy_sleep"));
+    add(t("lbl_alpm"), al.length?al.join("、"):'<span class="badge b-no">'+t("none")+'</span>', "0200B");
   }
   if(g(0x2011)!=null){
-    var ds=[]; if(bl(0x2011,0))ds.push("RC 缓冲下溢"); if(bl(0x2011,1))ds.push("RC 缓冲上溢"); if(bl(0x2011,2))ds.push("chunk 长度错误");
-    add("接收端 DSC 状态", ds.length?('<span class="badge b-warn">'+ds.join("、")+'</span>'):'<span class="badge b-ok">无错误</span>', "02011");
+    var ds=[]; if(bl(0x2011,0))ds.push(t("dsc_rc_under")); if(bl(0x2011,1))ds.push(t("dsc_rc_over")); if(bl(0x2011,2))ds.push(t("dsc_chunk_err"));
+    add(t("lbl_dsc_status"), ds.length?('<span class="badge b-warn">'+ds.join("、")+'</span>'):'<span class="badge b-ok">'+t("no_err")+'</span>', "02011");
   }
   // Device-specific（00300h/00400h/00500h）：IEEE OUI、设备名与版本
-  var DEV={0x300:"源设备",0x400:"Sink 设备",0x500:"Branch 设备"};
+  var DEV={0x300:t("dev_source"),0x400:t("dev_sink"),0x500:t("dev_branch")};
   Object.keys(DEV).forEach(function(k){
     var a=Number(k);
     var b0=g(a), b1=g(a+1), b2=g(a+2);
     if(b0!=null||b1!=null||b2!=null){
       if(b0!=null&&b1!=null&&b2!=null){
         var s=[b0,b1,b2].map(function(x){return ("0"+x.toString(16).toUpperCase()).slice(-2);}).join("-");
-        var note=s==="00-00-00"?'　<span class="badge b-warn">'+(a===0x300?"未写入":"设备未提供（读回全 0）")+'</span>':'';
-        add("IEEE OUI（"+DEV[a]+"）", s+note, p5(a));
+        var note=s==="00-00-00"?'　<span class="badge b-warn">'+(a===0x300?t("oui_unwritten"):t("oui_not_provided"))+'</span>':'';
+        add(tr("lbl_oui",{dev:DEV[a]}), s+note, p5(a));
       } else {
-        add("IEEE OUI（"+DEV[a]+"）", '<span class="badge b-warn">dump 中该 OUI 字节不全，不做补零猜测</span>', p5(a));
+        add(tr("lbl_oui",{dev:DEV[a]}), '<span class="badge b-warn">'+t("oui_incomplete")+'</span>', p5(a));
       }
     }
     var nm="";
@@ -238,12 +631,12 @@ function doParse(){
       if(c<0x20||c>=0x7f){ stop=true; break; }
       nm+=String.fromCharCode(c);
     }
-    if(nm) add("设备标识（"+DEV[a]+"）", esc(nm)+(stop?'　<span class="badge b-warn">后续字节非 ASCII，已在此停止</span>':''), p5(a+3));
-    if(g(a+9)!=null) add("硬件版本（"+DEV[a]+"）", (g(a+9)>>4)+"."+String(g(a+9)&0x0F)+"（主.次）", p5(a+9));
+    if(nm) add(tr("lbl_devname",{dev:DEV[a]}), esc(nm)+(stop?'　<span class="badge b-warn">'+t("devname_stop")+'</span>':''), p5(a+3));
+    if(g(a+9)!=null) add(tr("lbl_hwver",{dev:DEV[a]}), (g(a+9)>>4)+"."+String(g(a+9)&0x0F)+t("major_minor"), p5(a+9));
     var fwm=g(a+10), fvn=g(a+11);
     if(fwm!=null||fvn!=null){
-      var fwtxt=fwm!=null&&fvn!=null?(fwm+"."+fvn+"（主.次）"):(fwm!=null?(String(fwm)+"（仅主版本，次版本未给出）"):("仅次版本 "+fvn+"，主版本未给出"));
-      add("固件/软件版本（"+DEV[a]+"）", fwtxt, p5(fwm!=null?(a+10):(a+11)));
+      var fwtxt=fwm!=null&&fvn!=null?(fwm+"."+fvn+t("major_minor")):(fwm!=null?(String(fwm)+t("fw_only_major")):tr("fw_only_minor",{v:fvn}));
+      add(tr("lbl_fwver",{dev:DEV[a]}), fwtxt, p5(fwm!=null?(a+10):(a+11)));
     }
   });
   var SBW=0, SBR=0;
@@ -251,41 +644,41 @@ function doParse(){
     var v=+ad;
     if(v>=0x1000&&v<0x1400) SBW++; else if(v>=0x1400&&v<0x1800) SBR++;
   }
-  if(SBW||SBR) add("Sideband 消息缓冲", "上游只写区 DOWN_REQ/UP_REP "+SBW+" 字节　·　下游写入待读区 DOWN_REP/UP_REQ "+SBR+" 字节", "01000");
+  if(SBW||SBR) add(t("lbl_sb"), t("sb_up_write")+SBW+t("sb_bytes")+"　·　"+t("sb_down_read")+SBR+t("sb_bytes"), "01000");
   // Panel Replay / PR 状态（02020h-02024h）
   if(g(0x2020)!=null){var v=g(0x2020),on=[];
-    if(v&1)on.push("活动画面 CRC 校验失败");
-    if(v&2)on.push("参考帧缓冲区存储错误");
-    if(v&4)on.push("PR 用 VSC SDP 不可纠正错误");
-    if(v&8)on.push("自适应同步 SDP 缺失且未禁用");
-    add("面板重放错误状态", on.length?on.join("、"):'<span class="badge b-ok">无错误</span>', "02020");}
+    if(v&1)on.push(t("pr_err_crc"));
+    if(v&2)on.push(t("pr_err_refbuf"));
+    if(v&4)on.push(t("pr_err_vsc"));
+    if(v&8)on.push(t("pr_err_asdp"));
+    add(t("lbl_pr_err"), on.length?on.join("、"):'<span class="badge b-ok">'+t("no_err")+'</span>', "02020");}
   if(g(0x2022)!=null){var v=g(0x2022),pr=v&0x07,fl=(v>>3)&3;
-    var prname=["禁用或未激活","进入（画面捕获进 RFB）","活动（从 RFB 显示）","保留值","保留值","保留值","保留值","设备内部错误"][pr];
-    var warn=pr===7?'　<span class="badge b-warn">需源端关闭 PR 功能</span>':(pr>=3&&pr<=6?'　<span class="badge b-warn">保留值 '+pr+'b</span>':'');
-    add("面板重放状态", prname+warn, "02022");
-    if(v&(1<<5)) add("帧锁定状态", ["已与源端锁定","正以 VTotal 目标滑行","已获准自控帧率","正在重新锁定"][fl]||"未定义", "02022");
-    else add("帧锁定状态", '<span class="badge b-warn">状态位无效</span>', "02022");}
+    var prname=[t("pr_off"),t("pr_enter"),t("pr_active"),t("pr_reserved"),t("pr_reserved"),t("pr_reserved"),t("pr_reserved"),t("pr_dev_err")][pr];
+    var warn=pr===7?'　<span class="badge b-warn">'+t("pr_warn_off")+'</span>':(pr>=3&&pr<=6?'　<span class="badge b-warn">'+t("reserved_val")+pr+'b</span>':'');
+    add(t("lbl_pr_state"), prname+warn, "02022");
+    if(v&(1<<5)) add(t("lbl_frame_lock"), [t("fl_locked"),t("fl_glide"),t("fl_auto"),t("fl_relock")][fl]||t("undefined_w"), "02022");
+    else add(t("lbl_frame_lock"), '<span class="badge b-warn">'+t("fl_invalid")+'</span>', "02022");}
   if(g(0x2024)!=null){var v=g(0x2024);
-    add("最近 PR VSC SDP 回显", "PR State "+(v&1)+"　·　CRC "+((v>>2)&1?"有效":"无效")+"　·　SU 坐标 "+((v>>3)&1?"有效":"无效"), "02024");}
+    add(t("lbl_pr_echo"), "PR State "+(v&1)+"　·　CRC "+((v>>2)&1?t("valid"):t("invalid"))+"　·　"+t("pr_echo_su")+((v>>3)&1?t("valid"):t("invalid")), "02024");}
 
   // Protocol Converter Extension（03000h-030FFh）
   if(g(0x3000)!=null){
-    var ce=[]; if(bl(0x3000,0))ce.push("CEC Tunneling"); if(bl(0x3000,1))ce.push("CEC 监听"); if(bl(0x3000,2))ce.push("可处理多个逻辑地址");
-    add("协议转换器 CEC 能力", ce.length?ce.join("、"):'<span class="badge b-no">不支持</span>', "03000");
+    var ce=[]; if(bl(0x3000,0))ce.push("CEC Tunneling"); if(bl(0x3000,1))ce.push(t("cec_listen")); if(bl(0x3000,2))ce.push(t("cec_multi_la"));
+    add(t("lbl_cec_cap"), ce.length?ce.join("、"):'<span class="badge b-no">'+t("no")+'</span>', "03000");
   }
   if(g(0x3004)!=null && (g(0x3000)==null || bl(0x3000,0))){
-    var cf=[]; if(bl(0x3004,0))cf.push("RX 消息有效"); if(bl(0x3004,1))cf.push("RX 溢出");
-    if(bl(0x3004,4))cf.push("TX 已发送"); if(bl(0x3004,5))cf.push("线路错误");
-    if(bl(0x3004,6))cf.push("地址 NACK"); if(bl(0x3004,7))cf.push("数据 NACK");
-    add("CEC Tunneling 标志", cf.length?cf.join("、"):'<span class="badge b-no">无</span>', "03004");
+    var cf=[]; if(bl(0x3004,0))cf.push(t("cec_rx_valid")); if(bl(0x3004,1))cf.push(t("cec_rx_overflow"));
+    if(bl(0x3004,4))cf.push(t("cec_tx_sent")); if(bl(0x3004,5))cf.push(t("cec_line_err"));
+    if(bl(0x3004,6))cf.push(t("cec_addr_nack")); if(bl(0x3004,7))cf.push(t("cec_data_nack"));
+    add(t("lbl_cec_flag"), cf.length?cf.join("、"):'<span class="badge b-no">'+t("none")+'</span>', "03004");
   }
   // 下游 TMDS 错误仅在转换器声明支持上报（03030h[0]）且当前为 TMDS 模式（03036h[0]=0）时解读
   if(g(0x3030)==null || bl(0x3030,0)){
     if(g(0x3036)==null || !(g(0x3036)&1)){
       for(var ch=0;ch<3;ch++){
         var r=0x3031+ch, v=g(r); if(v==null) continue;
-        var lvl=(v&4)?"超过 100 次":(v&2)?"超过 10 次":(v&1)?"超过 3 次":"未超限";
-        add("下游 HDMI TMDS CH"+ch+" 错误", (v&7)?('<span class="badge b-warn">'+lvl+'</span>'):'<span class="badge b-ok">无</span>', p5(r));
+        var lvl=(v&4)?t("tmds_over100"):(v&2)?t("tmds_over10"):(v&1)?t("tmds_over3"):t("tmds_ok");
+        add(tr("lbl_tmds_err",{ch:ch}), (v&7)?('<span class="badge b-warn">'+lvl+'</span>'):'<span class="badge b-ok">'+t("none")+'</span>', p5(r));
       }
     }
   }
@@ -294,10 +687,10 @@ function doParse(){
     if(hc&1){
       var done=bl(0x3036,7);
       var fbw=done?[["9",1],["18",2],["24",3],["32",4],["40",5],["48",6]].filter(function(x){return hc&(1<<x[1]);}).map(function(x){return x[0]+" G";}):[];
-      var bwTxt=done?("　·　已训练带宽 "+(fbw.length?fbw.join(" / "):'<span class="badge b-warn">掩码全为 0</span>')):"　·　训练未完成，不解读带宽掩码";
-      add("HDMI 链路配置", "模式 FRL　"+(done?'<span class="badge b-ok">FRL 训练完成</span>':'<span class="badge b-warn">FRL 训练未完成</span>')+bwTxt, "03036");
+      var bwTxt=done?("　·　"+t("trained_bw")+(fbw.length?fbw.join(" / "):'<span class="badge b-warn">'+t("mask_zero")+'</span>')):"　·　"+t("bw_not_trained");
+      add(t("lbl_hdmi_cfg"), t("mode_frl")+"　"+(done?'<span class="badge b-ok">'+t("hdmi_frl_done")+'</span>':'<span class="badge b-warn">'+t("hdmi_frl_pending")+'</span>')+bwTxt, "03036");
     } else {
-      add("HDMI 链路配置", '模式 TMDS（不经 FRL，不解读 bit7 与带宽掩码）', "03036");
+      add(t("lbl_hdmi_cfg"), t("mode_tmds"), "03036");
     }
   }
   // FRL 模式下每个 lane 的下游错误计数区间（03037h-0303Ah）
@@ -305,64 +698,64 @@ function doParse(){
     for(var ln=0;ln<4;ln++){
       var r=0x3037+ln, v=g(r); if(v==null) continue;
       var c3=v&0x07;
-      var txt=c3===1?"超过 3 个错误":c3===2?"超过 10 个错误":c3===4?"超过 100 个错误":c3===0?"未上报":"保留值 "+c3+"b";
-      add("下游 FRL 错误 Lane"+ln, c3?('<span class="badge b-warn">'+txt+'</span>'):'<span class="badge b-ok">未上报</span>', p5(r));
+      var txt=c3===1?t("frl_over3"):c3===2?t("frl_over10"):c3===4?t("frl_over100"):c3===0?t("frl_not_reported"):t("reserved_val")+c3+"b";
+      add(t("lbl_frl_lane_err")+ln, c3?('<span class="badge b-warn">'+txt+'</span>'):'<span class="badge b-ok">'+t("frl_not_reported")+'</span>', p5(r));
     }
   }
-  if(g(0x303B)!=null) add("HDMI 发送端状态", "link "+(bl(0x303B,0)?"active":"inactive")+"　"+(bl(0x303B,1)?"ready":"not-ready"), "0303B");
+  if(g(0x303B)!=null) add(t("lbl_hdmi_tx"), "link "+(bl(0x303B,0)?"active":"inactive")+"　"+(bl(0x303B,1)?"ready":"not-ready"), "0303B");
   if(g(0x305A)!=null){
     var v1=g(0x305A), fl=[];
     var bwIdx=v1&0x07;
-    var bw=["未指定","9 Gbps","18 Gbps","24 Gbps","32 Gbps","40 Gbps","48 Gbps","保留值"][bwIdx];
-    fl.push((v1&0x80)?"HDMI 链路已使能":'HDMI 链路未使能<span class="badge b-no">关闭</span>');
-    if(v1&0x20)fl.push("FRL 模式已启用"); else fl.push("FRL 模式未启用");
-    if(v1&0x08)fl.push("源控制模式"); if(v1&0x10)fl.push("并发链路建立");
-    if(v1&0x40)fl.push("发送端状态上报为 IRQ_HPD");
-    var bwHtml=(v1&0x20)?("　·　请求带宽档位 "+(bwIdx===7?'<span class="badge b-warn">保留值 111b</span>':bw)):"　·　未启用 FRL，不解读带宽档位";
-    add("FRL 链路配置 1", fl.join("、")+bwHtml, "0305A");
+    var bw=[t("bw_unspecified"),"9 Gbps","18 Gbps","24 Gbps","32 Gbps","40 Gbps","48 Gbps",t("bw_reserved")][bwIdx];
+    fl.push((v1&0x80)?t("hdmi_link_on"):t("hdmi_link_off")+'<span class="badge b-no">'+t("off_badge")+'</span>');
+    if(v1&0x20)fl.push(t("frl_on")); else fl.push(t("frl_off"));
+    if(v1&0x08)fl.push(t("src_ctrl")); if(v1&0x10)fl.push(t("concurrent"));
+    if(v1&0x40)fl.push(t("irq_hpd"));
+    var bwHtml=(v1&0x20)?("　·　"+t("req_bw")+(bwIdx===7?'<span class="badge b-warn">'+t("reserved_111")+'</span>':bw)):"　·　"+t("no_frl_bw");
+    add(t("lbl_frl1"), fl.join("、")+bwHtml, "0305A");
   }
   if(g(0x305B)!=null && (g(0x305A)==null || (g(0x305A)&0x20))){
     var v2=g(0x305B), mb=[];
     [["9",0],["18",1],["24",2],["32",3],["40",4],["48",5]].forEach(function(x){ if(v2&(1<<x[1])) mb.push(x[0]+" G"); });
-    add("FRL 链路配置 2", "允许训练带宽掩码 "+(mb.length?mb.join(" / "):'<span class="badge b-warn">掩码全为 0</span>')+"　·　训练方式 "+((v2&0x40)?"Extended":"Normal"), "0305B");
+    add(t("lbl_frl2"), t("allow_bw_mask")+(mb.length?mb.join(" / "):'<span class="badge b-warn">'+t("mask_zero")+'</span>')+"　·　"+t("train_mode")+((v2&0x40)?"Extended":"Normal"), "0305B");
   }
   // RX Lane Margining（02300h / 0230Ch）
   if(g(0x2300)!=null){
     var modes=g(0x2300)&0x03, mg=[];
     if(modes===0){
-      add("余量测量能力", '<span class="badge b-no">modes=00b（保留值），未启用余量测量</span>', "02300");
+      add(t("lbl_margin_cap"), '<span class="badge b-no">'+t("margin_reserved")+'</span>', "02300");
     } else {
-      mg.push(["","仅硬件模式","仅软件模式","硬件与软件模式"][modes]);
-      if(bl(0x2300,2))mg.push("多 lane 同时测量");
+      mg.push(["",t("margin_hw"),t("margin_sw"),t("margin_hw_sw")][modes]);
+      if(bl(0x2300,2))mg.push(t("margin_multi"));
       var ivm=(g(0x2300)>>3)&0x03;
-      mg.push(ivm===3?'<span class="badge b-warn">[4:3]=11b 保留值</span>':["电压余量返回高低最小值","电压余量只返回高或低其中一个","同时返回高低电压余量"][ivm]);
-      if(bl(0x2300,5))mg.push("支持时间余量");
-      if(bl(0x2300,6))mg.push("破坏性时间余量");
-      if(bl(0x2300,7))mg.push("全速率测量");
-      add("余量测量能力", mg.join("、"), "02300");
+      mg.push(ivm===3?'<span class="badge b-warn">[4:3]='+t("reserved_val")+'</span>':[t("ivm_min"),t("ivm_one"),t("ivm_both")][ivm]);
+      if(bl(0x2300,5))mg.push(t("margin_timing"));
+      if(bl(0x2300,6))mg.push(t("margin_destructive"));
+      if(bl(0x2300,7))mg.push(t("margin_all_rate"));
+      add(t("lbl_margin_cap"), mg.join("、"), "02300");
     }
   }
   if(g(0x230C)!=null && (g(0x2300)==null || (g(0x2300)&0x03))){
-    var st=["无测试进行中（可发起新测量）","正在执行所请求的测量","已完成且无错误（结果有效）","已完成但存在错误"][g(0x230C)&3]||"未定义";
-    add("余量测量状态", (g(0x230C)&3)===2?('<span class="badge b-ok">'+st+'</span>'):((g(0x230C)&3)===3?('<span class="badge b-warn">'+st+'</span>'):st), "0230C");
+    var st=[t("mstat_none"),t("mstat_running"),t("mstat_done"),t("mstat_err")][g(0x230C)&3]||t("undefined_w");
+    add(t("lbl_margin_status"), (g(0x230C)&3)===2?('<span class="badge b-ok">'+st+'</span>'):((g(0x230C)&3)===3?('<span class="badge b-warn">'+st+'</span>'):st), "0230C");
   }
 
   var html='';
   // 顶部两个大卡：版本/链路带宽
   var top=[];
-  if(rev!=null) top.push('<div class="cap"><b>DPCD 版本</b>：'+(REV[rev]||("0x"+rev.toString(16)+"（未定义值）"))+'</div>');
+  if(rev!=null) top.push('<div class="cap"><b>'+t("cap_ver")+'</b>：'+(REV[rev]||("0x"+rev.toString(16)+t("undef_val")))+'</div>');
   if(mr!=null||lc!=null){
     var parts=[];
-    if(mr!=null) parts.push("最大速率 "+((RATE[mr]||("0x"+mr.toString(16)))+"/lane"));
+    if(mr!=null) parts.push(t("cap_rate")+((RATE[mr]||("0x"+mr.toString(16)))+"/lane"));
     var lanes=lc!=null?(lc&0x1F):null;
     if(lanes) parts.push(lanes+" lane");
-    if(mr!=null&&RATE[mr]&&lanes){var gp=parseFloat(RATE[mr]);parts.push("带宽 "+(gp*lanes).toFixed(2)+" Gbps（有效 "+(gp*lanes*0.8).toFixed(2)+" Gbps）");}
-    if(parts.length) top.push('<div class="cap"><b>链路能力</b>：'+parts.join("　·　")+'</div>');
+    if(mr!=null&&RATE[mr]&&lanes){var gp=parseFloat(RATE[mr]);parts.push(t("cap_bw")+(gp*lanes).toFixed(2)+" Gbps"+tr("cap_eff",{v:(gp*lanes*0.8).toFixed(2)}));}
+    if(parts.length) top.push('<div class="cap"><b>'+t("cap_link")+'</b>：'+parts.join("　·　")+'</div>');
   }
   html+=top.join("");
   html+='<div class="kv" style="margin-top:8px">'+kv.join("")+'</div>';
   // 未在摘要中覆盖的已解析字节（原始表）
-  html+='<details style="margin-top:12px"><summary>查看已解析原始字节（'+Object.keys(BY).length+' 字节）</summary><pre class="hex">'+dumpHex()+'</pre></details>';
+  html+='<details style="margin-top:12px"><summary>'+t("view_raw")+Object.keys(BY).length+t("bytes_close")+'</summary><pre class="hex">'+dumpHex()+'</pre></details>';
   out.innerHTML=html;
 }
 function dumpHex(){
@@ -391,21 +784,18 @@ function loadSample(){
 "00060: 01 04 00 40 03 04 01 00 00 00 00 00 00 00 00 00\n"+
 "00090: 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n"+
 "00200: 01 00 77 77 00 03 00 00 00 00 00 00 00 00 00 00";
-  document.getElementById("result").innerHTML='<span class="msg hint">已填入样例（DPCD r1.4 / 5.4 Gbps × 4 lane / DSC / FEC / MST 支持 / 链路训练完成），点「解析」查看。</span>';
+  document.getElementById("result").innerHTML='<span class="msg hint">'+t("sample_filled")+'</span>';
 }
 function copyPrompt(){
   var txt=document.getElementById("dump").value.trim();
-  if(!txt){ document.getElementById("pmsg").textContent="请先粘贴 dump"; return; }
-  var p="你是 DisplayPort 协议工程师。下面是一份 DP sink 的 DPCD 寄存器 dump（VESA DP 2.1a 定义的 DPCD 地址空间）。\n"+
-"请按 DP 2.1a 规范逐项解读，输出**严格 JSON**（不要 markdown 代码块、不要多余文字），schema：\n"+
-'{"dpcd_rev":"","max_link_rate_gbps":0,"max_lanes":0,"link_bandwidth_gbps":0,"enhanced_frame":false,"ssc":false,"coding":["8b/10b"|"128b/132b"],"mst":false,"dsc":false,"dsc_version":"","fec":false,"hdcp13":false,"audio_endpoints":0,"dfp_count":0,"link_training":{"lane0":"ok|not_ready","lane1":"","lane2":"","lane3":"","interlane_align":"done|not_done","in_sync":true},"max_resolution_hint":"","notes":[""]}\n'+
-"规则：只根据 dump 中出现的字节判断；缺失字段填 null；不确定的写进 notes 并标注「未验证」，禁止编造寄存器含义。\n\nDUMP:\n"+txt;
-  function okMsg(){document.getElementById("pmsg").textContent="提示词已复制（含 dump），可贴到任意 AI 助手做深度解读"}
+  if(!txt){ document.getElementById("pmsg").textContent=t("need_dump"); return; }
+  var p=tr("prompt_text",{dump:txt});
+  function okMsg(){document.getElementById("pmsg").textContent=t("copy_ok")}
   function fb(){var ta=document.createElement("textarea");ta.value=p;
    ta.style.cssText="position:fixed;left:-9999px;top:0";document.body.appendChild(ta);ta.select();
    var r=false;try{r=document.execCommand("copy")}catch(e){}
    document.body.removeChild(ta);
-   if(r)okMsg();else document.getElementById("pmsg").textContent="复制失败，请手动选中复制";}
+   if(r)okMsg();else document.getElementById("pmsg").textContent=t("copy_fail");}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(p).then(okMsg,fb);
   else fb();
 }
@@ -438,6 +828,18 @@ function jumpTo(a){
   var pf=document.getElementById("panelFields");
   if(pf) pf.scrollIntoView({behavior:"smooth",block:"start"});
 }
+var SEC_EN={
+ receiver_capability:"Receiver Capability (00000h-000FFh)",
+ link_configuration:"Link Configuration (00100h-001FFh)",
+ link_sink_status:"Link / Sink Device Status (00200h-002FFh)",
+ device_specific:"Device-specific Field (00300h-005FFh)",
+ power_control:"Link/Sink Power Control (00600h-006FFh)",
+ sideband:"Sideband MSG Buffers (01000h-017FFh)",
+ esi:"DPRX Event Status Indicator (02000h-021FFh)",
+ panel_replay:"Panel Replay / PR Status (02020h-02024h)",
+ extended_receiver_capability:"Extended Receiver Capability (02200h-022FFh)",
+ rx_margining:"RX Lane Margining (02300h-02351h)",
+ pcon_ext:"Protocol Converter Extension (03000h-030FFh)"};
 function renderFields(){
   if(!FOLD){FOLD={};DPCD_DATA.sections.forEach(function(sec){FOLD[sec[0]]=1;});}
   var q=(document.getElementById("srch").value||"").trim().toLowerCase();
@@ -445,11 +847,11 @@ function renderFields(){
   var D=window.DPCD_DATA||{sections:[],fields:{}};
   var rows=[], total=0;
   D.sections.forEach(function(sec){
-    var k=sec[0], secName=sec[1];
+    var k=sec[0], secName=LANG==='en'?(SEC_EN[k]||sec[1]):sec[1];
     var fs=(D.fields||{})[k]||[];
     var shown=[];
     fs.forEach(function(f){
-      var hay=(f.a+" "+f.n+" "+(f.cn||"")+" "+(f.d||[]).join(" ")).toLowerCase();
+      var hay=(f.a+" "+f.n+" "+(f.cn||"")+" "+(f.cne||"")+" "+(f.d||[]).join(" ")+" "+(f.de||[]).join(" ")).toLowerCase();
       if(q&&hay.indexOf(q)<0) return;
       shown.push(f);
     });
@@ -458,27 +860,29 @@ function renderFields(){
     var folded=FOLD[k]&&!q;
     rows.push('<tr class="secrow"><td class="sec sec2" colspan="3" data-k="'+k+'">'
       +'<span class="arw">'+(folded?'\u25b8':'\u25be')+'</span>'+esc(secName)
-      +'\u3000<span style="font-weight:400;color:#6b7a8c">'+shown.length+' 项</span></td></tr>');
+      +'\u3000<span style="font-weight:400;color:#6b7a8c">'+shown.length+t("items")+'</span></td></tr>');
     if(folded) return;
     shown.forEach(function(f,idx){
+      var cnT=LANG==='en'?(f.cne||''):(f.cn||'');
+      var detD=LANG==='en'?(f.de||[]):(f.d||[]);
       var bitstr=(f.b&&f.b.length)?f.b.map(function(b){ return '<span class="bit">['+b[0]+'] '+b[1]+'</span>'; }).join(""):"";
       var rid='d_'+k+'_'+f.a+'_'+idx;
-      var hasDet=(f.b&&f.b.length)||(f.d&&f.d.length);
+      var hasDet=(f.b&&f.b.length)||detD.length;
       rows.push('<tr class="fldrow'+(hasDet?'':' noexp')+'"'+(hasDet?(' data-rid="'+rid+'"'):'')+'>'
         +'<td class="mono" style="white-space:nowrap">'+hl(f.a,q)+'h'+(f.e?(' ~ '+f.e+'h'):'')+'</td>'
-        +'<td><b class="mono">'+hl(f.n,q)+'</b>'+(f.cn?'\u3000<span class="cn">'+hl(f.cn,q)+'</span>':'')+(f.ac?' <span class="hint">'+esc(f.ac)+'</span>':'')
+        +'<td><b class="mono">'+hl(f.n,q)+'</b>'+(cnT?'\u3000<span class="cn">'+hl(cnT,q)+'</span>':'')+(f.ac?' <span class="hint">'+esc(f.ac)+'</span>':'')
         +'<div style="margin-top:2px">'+bitstr+'</div></td></tr>');
       if(!hasDet) return;
       rows.push('<tr id="'+rid+'" style="display:none"><td></td><td>'
-        +(f.b&&f.b.length?'<div class="hint"><b>位定义 / Bits:</b> '+f.b.map(function(b){ return '['+b[0]+'] <span class="mono">'+b[1]+'</span>'; }).join("；")+'</div>':'')
-        +((f.d&&f.d.length)?'<div class="en" style="margin-top:4px;line-height:1.5"><b>Spec:</b> '+f.d.map(esc).join("<br>")+'</div>':'')
+        +(f.b&&f.b.length?'<div class="hint"><b>'+t("lbl_bits")+'</b> '+f.b.map(function(b){ return '['+b[0]+'] <span class="mono">'+b[1]+'</span>'; }).join(LANG==='en'?"; ":"；")+'</div>':'')
+        +((detD&&detD.length)?'<div class="en" style="margin-top:4px;line-height:1.5"><b>Spec:</b> '+detD.map(esc).join("<br>")+'</div>':'')
         +'</td></tr>');
     });
   });
-  if(!total) rows.push('<tr><td colspan="3" style="padding:22px;text-align:center;color:#6b7a8c">没有匹配的寄存器。试试更短的关键词，或点上面「清空」。</td></tr>');
-  host.innerHTML='<table><thead><tr><th style="width:150px">地址</th><th>寄存器（spec 原名 + 中文）/ 位定义</th></tr></thead><tbody>'+rows.join("")+'</tbody></table>';
+  if(!total) rows.push('<tr><td colspan="3" style="padding:22px;text-align:center;color:#6b7a8c">'+t("no_match")+'</td></tr>');
+  host.innerHTML='<table><thead><tr><th style="width:150px">'+t("th_addr")+'</th><th>'+t("th_reg")+'</th></tr></thead><tbody>'+rows.join("")+'</tbody></table>';
   var hit=document.getElementById("hit");
-  if(hit) hit.innerHTML=q?('命中 <b>'+total+'</b> 项　点击行看明细'):'点击行展开 spec 位定义与说明';
+  if(hit) hit.innerHTML=q?(t("hit_count")+'<b>'+total+'</b>'+t("hit_details")):t("hit");
 }
 /* 解析结果里点地址 → 跳到速查表 */
 (function(){

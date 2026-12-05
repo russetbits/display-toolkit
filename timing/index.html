@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>视频时序计算器 — CEA-861 / VESA DMT / HDMI / DP</title>
+<title data-i18n="title">视频时序计算器 — CEA-861 / VESA DMT / HDMI / DP</title>
 <link rel="icon" href="data:,">
 <style>
 :root{
@@ -78,27 +78,27 @@ header .nav a.cur:hover{text-decoration:none}
 </style>
 </head>
 <body>
-<header><h1>视频时序计算器</h1><span class="sub">CEA-861-F/G · VESA DMT · HDMI 2.0/2.1 · DP 2.1</span><span class="nav"><a href="../edid/">EDID 数据库</a><a href="../dpcd/">DPCD 速查</a><a href="../timing/" class="cur">时序计算器</a><a href="../">首页</a></span></header>
+<header><h1 data-i18n="h1">视频时序计算器</h1><span class="sub" data-i18n="subtitle">CEA-861-F/G · VESA DMT · HDMI 2.0/2.1 · DP 2.1</span><span class="nav"><a href="../edid/" data-i18n="nav_edid">EDID 数据库</a><a href="../dpcd/" data-i18n="nav_dpcd">DPCD 速查</a><a href="../timing/" class="cur" data-i18n="nav_timing">时序计算器</a><a href="../" data-i18n="nav_home">首页</a><a href="javascript:void(0)" onclick="setLang(LANG==='zh'?'en':'zh')" id="langBtn" style="margin-left:10px;padding:1px 8px;border:1px solid rgba(255,255,255,.5);border-radius:4px">EN</a></span></header>
 
 <main>
   <div class="card">
-    <h2>输入 <span class="hint">— 一行搞定：3840x2160p60 / 4K60 / 1080i50 / VIC 97 / 2560x1440@60；加 <b>cvt</b> / <b>rb</b> / <b>rb2</b> / <b>rb3</b> 强制按 VESA CVT 公式算</span></h2>
+    <h2><span data-i18n="panel_input">输入</span> <span class="hint">— <span data-i18n="input_hint_a">一行搞定：3840x2160p60 / 4K60 / 1080i50 / VIC 97 / 2560x1440@60；加</span> <b>cvt</b> / <b>rb</b> / <b>rb2</b> / <b>rb3</b> <span data-i18n="input_hint_b">强制按 VESA CVT 公式算</span></span></h2>
     <div id="qrow">
-      <input id="q" placeholder="3840x2160p60" autocomplete="off" spellcheck="false">
-      <button class="pri" onclick="run()">计算</button>
-      <button onclick="clearAll()">清空</button>
+      <input id="q" data-i18n-ph="q_ph" placeholder="3840x2160p60" autocomplete="off" spellcheck="false">
+      <button class="pri" onclick="run()" data-i18n="btn_calc">计算</button>
+      <button onclick="clearAll()" data-i18n="btn_clear">清空</button>
     </div>
     <div class="chips" id="chips"></div>
     <div class="msg" id="msg"></div>
   </div>
 
   <div class="card" id="resCard" style="display:none">
-    <h2>时序 <span class="hint" id="srcHint"></span></h2>
+    <h2><span data-i18n="panel_timing">时序</span> <span class="hint" id="srcHint"></span></h2>
     <div class="bigrow">
-      <div class="big acc"><b id="bPclk">—</b><span>像素时钟 MHz</span></div>
-      <div class="big"><b id="bHf">—</b><span>行频 kHz</span></div>
-      <div class="big"><b id="bVf">—</b><span>场频 Hz</span></div>
-      <div class="big"><b id="bBw">—</b><span>像素率 Gbit/s @8bpc RGB</span></div>
+      <div class="big acc"><b id="bPclk">—</b><span data-i18n="lbl_pclk">像素时钟 MHz</span></div>
+      <div class="big"><b id="bHf">—</b><span data-i18n="lbl_hf">行频 kHz</span></div>
+      <div class="big"><b id="bVf">—</b><span data-i18n="lbl_vf">场频 Hz</span></div>
+      <div class="big"><b id="bBw">—</b><span data-i18n="lbl_bw">像素率 Gbit/s @8bpc RGB</span></div>
     </div>
     <div class="grid2">
       <table class="t" id="tH"></table>
@@ -107,29 +107,210 @@ header .nav a.cur:hover{text-decoration:none}
     <div class="footbar">
       <span class="fhint" id="matchHint"></span>
       <span id="cvtSwitch"></span>
-      <button onclick="copyText('mode')">复制时序表</button>
-      <button onclick="copyText('summary')">复制一行摘要</button>
-      <button onclick="copyText('json')">复制 JSON</button>
+      <button onclick="copyText('mode')" data-i18n="btn_copy_table">复制时序表</button>
+      <button onclick="copyText('summary')" data-i18n="btn_copy_summary">复制一行摘要</button>
+      <button onclick="copyText('json')" data-i18n="btn_copy_json">复制 JSON</button>
     </div>
   </div>
 
   <div class="card" id="bwCard" style="display:none">
-    <h2>链路带宽 <span class="hint" id="bwHint"></span></h2>
+    <h2><span data-i18n="panel_bw">链路带宽</span> <span class="hint" id="bwHint"></span></h2>
     <div id="bwConc" style="margin:2px 0 12px;line-height:1.85"></div>
     <table class="t" id="tNeed"></table>
-    <div class="hint" style="margin:14px 0 6px">接口规格全表 — 总带宽 / 有效载荷（有效载荷 = 总带宽扣除编码开销）</div>
+    <div class="hint" style="margin:14px 0 6px" data-i18n="bw_full_table">接口规格全表 — 总带宽 / 有效载荷（有效载荷 = 总带宽扣除编码开销）</div>
     <div class="grid2">
-      <div><div class="hint" style="margin:4px 0 4px">HDMI（TMDS + FRL）</div><table class="t" id="tHdmi"></table></div>
-      <div><div class="hint" style="margin:4px 0 4px">DisplayPort（8b/10b + UHBR）</div><table class="t" id="tDp"></table></div>
+      <div><div class="hint" style="margin:4px 0 4px" data-i18n="bw_tab_hdmi">HDMI（TMDS + FRL）</div><table class="t" id="tHdmi"></table></div>
+      <div><div class="hint" style="margin:4px 0 4px" data-i18n="bw_tab_dp">DisplayPort（8b/10b + UHBR）</div><table class="t" id="tDp"></table></div>
     </div>
   </div>
 
   <div class="card" id="vicCard" style="display:none">
-    <h2>标准来源 <span class="hint">— 与标准表逐字节对照</span></h2>
+    <h2><span data-i18n="panel_std">标准来源</span> <span class="hint" data-i18n="std_hint">— 与标准表逐字节对照</span></h2>
     <div id="vicBody" class="hint"></div>
   </div>
 </main>
 
+<script>
+/* ---- i18n：文案字典与语言切换 ---- */
+var I18N={
+zh:{
+ title:"视频时序计算器 — CEA-861 / VESA DMT / HDMI / DP",
+ h1:"视频时序计算器",
+ subtitle:"CEA-861-F/G · VESA DMT · HDMI 2.0/2.1 · DP 2.1",
+ nav_edid:"EDID 数据库",
+ nav_dpcd:"DPCD 速查",
+ nav_timing:"时序计算器",
+ nav_home:"首页",
+ panel_input:"输入",
+ input_hint_a:"一行搞定：3840x2160p60 / 4K60 / 1080i50 / VIC 97 / 2560x1440@60；加",
+ input_hint_b:"强制按 VESA CVT 公式算",
+ q_ph:"3840x2160p60",
+ btn_calc:"计算",
+ btn_clear:"清空",
+ panel_timing:"时序",
+ lbl_pclk:"像素时钟 MHz",
+ lbl_hf:"行频 kHz",
+ lbl_vf:"场频 Hz",
+ lbl_bw:"像素率 Gbit/s @8bpc RGB",
+ btn_copy_table:"复制时序表",
+ btn_copy_summary:"复制一行摘要",
+ btn_copy_json:"复制 JSON",
+ panel_bw:"链路带宽",
+ bw_full_table:"接口规格全表 — 总带宽 / 有效载荷（有效载荷 = 总带宽扣除编码开销）",
+ bw_tab_hdmi:"HDMI（TMDS + FRL）",
+ bw_tab_dp:"DisplayPort（8b/10b + UHBR）",
+ panel_std:"标准来源",
+ std_hint:"— 与标准表逐字节对照",
+ err_empty:"请输入分辨率或 VIC",
+ err_parse:"看不懂「{s}」，试试 3840x2160p60、4K60、1080p59.94、VIC 97",
+ pol_pos:"正",
+ pol_neg:"负",
+ th_h:"水平",
+ th_h_px:"像素",
+ th_v:"垂直",
+ th_v_line:"行",
+ row_active:"有效 (Active)",
+ row_fporch:"前肩 (Front Porch)",
+ row_sync:"同步 (Sync)",
+ row_bporch:"后肩 (Back Porch)",
+ row_blank:"消隐 (Blank)",
+ row_total:"总计 (Total)",
+ row_pol:"同步极性",
+ dp_lane_min:"{n} lane 至少 {r} Gbps（{rate}）",
+ dp_over:"DP 超出所有规格",
+ sep_cn:"，",
+ th_fmt:"像素格式",
+ th_bpp:"bpp",
+ th_need:"所需 Gbit/s",
+ th_min_hdmi:"最小 HDMI 规格",
+ th_hdmi_spec:"HDMI 规格",
+ th_total_bw:"总带宽",
+ th_payload:"有效载荷",
+ bw_hint:"— 像素时钟 {v} MHz",
+ conc_8:"8 bpc RGB 需 <b>{v} Gbit/s</b> → HDMI 至少 <b>{h}</b>，{dp}",
+ conc_12:"12 bpc RGB 需 <b>{v} Gbit/s</b> → HDMI 至少 <b>{h}</b>，{dp}",
+ h_over:"超出所有规格",
+ h_val:"{n}（{v} Gbps）",
+ conc_hint:"判定用有效载荷（TMDS 8b/10b、FRL 16b/18b、DP 8b/10b / 128b/132b），展示用总带宽",
+ note_ntsc:"输入 {v} Hz 按 NTSC 系 {e} Hz 计算（标准表列 {pc} MHz）",
+ note_recalc:"按输入 {v} Hz 重算（标准表列 {pc} MHz，为标称值）",
+ match_cea:"已匹配 CEA-861 VIC {id}（{w}×{h}{pi}）",
+ match_dmt:"已匹配 VESA DMT ID {id}（{w}×{h}）",
+ match_cvt_fb:"标准表无此模式 · 按 VESA {id} 公式计算",
+ lbl_calc:"{id} 计算",
+ std_cvt:"VESA {id} 公式计算",
+ std_custom:"自定义",
+ dl_std:"标准来源",
+ dl_res:"分辨率 / 扫描",
+ interlace:"隔行",
+ progressive:"逐行",
+ dl_pclk:"像素时钟",
+ std_table_col:"　（标准表列 {v} MHz）",
+ dl_ratio:"宽高比",
+ dl_ratio_std:"见标准表",
+ vic_not_found:"VIC {v} 不在 CEA-861 表里（1–219）",
+ msg_cvt_forced:"已按指定方式用 VESA {id} 公式计算（不查标准表）。",
+ msg_dmt_cvt:"VESA DMT {w}×{h}（{mode} 现算）",
+ msg_no_std:"CEA-861 与 VESA DMT 表里都没有 {res}，已按 VESA {id} 公式现算。",
+ copy_ok:"已复制",
+ copy_fail:"复制失败，请手动选中",
+},
+en:{
+ title:"Video Timing Calculator — CEA-861 / VESA DMT / HDMI / DP",
+ h1:"Video Timing Calculator",
+ subtitle:"CEA-861-F/G · VESA DMT · HDMI 2.0/2.1 · DP 2.1",
+ nav_edid:"EDID Database",
+ nav_dpcd:"DPCD Reference",
+ nav_timing:"Timing Calculator",
+ nav_home:"Home",
+ panel_input:"Input",
+ input_hint_a:"one line is enough: 3840x2160p60 / 4K60 / 1080i50 / VIC 97 / 2560x1440@60; add",
+ input_hint_b:"to force the VESA CVT formula",
+ q_ph:"3840x2160p60",
+ btn_calc:"Compute",
+ btn_clear:"Clear",
+ panel_timing:"Timing",
+ lbl_pclk:"Pixel clock MHz",
+ lbl_hf:"H-frequency kHz",
+ lbl_vf:"V-frequency Hz",
+ lbl_bw:"Pixel rate Gbit/s @8bpc RGB",
+ btn_copy_table:"Copy timing table",
+ btn_copy_summary:"Copy one-line summary",
+ btn_copy_json:"Copy JSON",
+ panel_bw:"Link bandwidth",
+ bw_full_table:"Full interface spec table — total bandwidth / payload (payload = total minus encoding overhead)",
+ bw_tab_hdmi:"HDMI (TMDS + FRL)",
+ bw_tab_dp:"DisplayPort (8b/10b + UHBR)",
+ panel_std:"Standard source",
+ std_hint:"— byte-by-byte comparison with the standard tables",
+ err_empty:"Please enter a resolution or VIC",
+ err_parse:"Can't understand \u300c{s}\u300d \u2014 try 3840x2160p60, 4K60, 1080p59.94, VIC 97",
+ pol_pos:"Positive",
+ pol_neg:"Negative",
+ th_h:"Horizontal",
+ th_h_px:"Pixels",
+ th_v:"Vertical",
+ th_v_line:"Lines",
+ row_active:"Active",
+ row_fporch:"Front porch",
+ row_sync:"Sync",
+ row_bporch:"Back porch",
+ row_blank:"Blank",
+ row_total:"Total",
+ row_pol:"Sync polarity",
+ dp_lane_min:"{n} lane needs at least {r} Gbps ({rate})",
+ dp_over:"DP exceeds all specs",
+ sep_cn:", ",
+ th_fmt:"Pixel format",
+ th_bpp:"bpp",
+ th_need:"Required Gbit/s",
+ th_min_hdmi:"Min HDMI spec",
+ th_hdmi_spec:"HDMI spec",
+ th_total_bw:"Total bandwidth",
+ th_payload:"Payload",
+ bw_hint:"— pixel clock {v} MHz",
+ conc_8:"8 bpc RGB needs <b>{v} Gbit/s</b> \u2192 HDMI at least <b>{h}</b>, {dp}",
+ conc_12:"12 bpc RGB needs <b>{v} Gbit/s</b> \u2192 HDMI at least <b>{h}</b>, {dp}",
+ h_over:"exceeds all specs",
+ h_val:"{n} ({v} Gbps)",
+ conc_hint:"Judged by payload (TMDS 8b/10b, FRL 16b/18b, DP 8b/10b / 128b/132b); shown as total bandwidth",
+ note_ntsc:"Input {v} Hz computed as NTSC-family {e} Hz (standard table lists {pc} MHz)",
+ note_recalc:"Recomputed for input {v} Hz (standard table lists {pc} MHz, nominal)",
+ match_cea:"Matched CEA-861 VIC {id} ({w}\u00d7{h}{pi})",
+ match_dmt:"Matched VESA DMT ID {id} ({w}\u00d7{h})",
+ match_cvt_fb:"Not in standard tables \u00b7 computed with VESA {id} formula",
+ lbl_calc:"{id} computed",
+ std_cvt:"VESA {id} formula",
+ std_custom:"Custom",
+ dl_std:"Standard source",
+ dl_res:"Resolution / scanning",
+ interlace:"Interlaced",
+ progressive:"Progressive",
+ dl_pclk:"Pixel clock",
+ std_table_col:" (standard table lists {v} MHz)",
+ dl_ratio:"Aspect ratio",
+ dl_ratio_std:"see standard table",
+ vic_not_found:"VIC {v} not in the CEA-861 table (1\u2013219)",
+ msg_cvt_forced:"Computed with the VESA {id} formula as specified (standard tables not consulted).",
+ msg_dmt_cvt:"VESA DMT {w}\u00d7{h} ({mode} computed)",
+ msg_no_std:"Not found in the CEA-861 or VESA DMT tables ({res}); computed with the VESA {id} formula.",
+ copy_ok:"Copied",
+ copy_fail:"Copy failed \u2014 please select manually",
+},
+};
+var LANG=localStorage.getItem('lang')||(navigator.language&&navigator.language.indexOf('zh')===0?'zh':'en');
+function T(k){return (I18N[LANG]&&I18N[LANG][k])||k;}
+function tr(k,map){var s=T(k);if(map)for(var q in map)s=s.split("{"+q+"}").join(map[q]);return s;}
+function setLang(l){LANG=l;try{localStorage.setItem('lang',l);}catch(e){}location.reload();}
+function applyI18n(){
+ document.querySelectorAll('[data-i18n]').forEach(function(el){el.textContent=T(el.getAttribute('data-i18n'));});
+ document.querySelectorAll('[data-i18n-ph]').forEach(function(el){el.placeholder=T(el.getAttribute('data-i18n-ph'));});
+ document.querySelectorAll('[data-i18n-title]').forEach(function(el){el.title=T(el.getAttribute('data-i18n-title'));});
+ var lb=document.getElementById('langBtn');if(lb)lb.textContent=LANG==='zh'?'EN':'中文';
+ document.documentElement.lang=LANG==='zh'?'zh-CN':'en';
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applyI18n);else applyI18n();
+</script>
 <script>
 var KEYS=["id","w","h","ht","vt","pc","hf","hs","hb","hp","vf","vs","vb","vp","i","x","fr","rd"];
 var VIC_DATA=[[1,640,480,800,525,25.175,16,96,48,-1,10,2,33,-1,0,"4:3",59.94,"59.94Hz/60Hz"],[2,720,480,858,525,27.0,16,62,60,-1,9,6,30,-1,0,"4:3",59.94,"59.94Hz/60Hz"],[3,720,480,858,525,27.0,16,62,60,-1,9,6,30,-1,0,"16:9",59.94,"59.94Hz/60Hz"],[4,1280,720,1650,750,74.25,110,40,220,1,5,5,20,1,0,"16:9",60.0,"59.94Hz/60Hz"],[5,1920,1080,2200,1125,74.25,88,44,148,1,2,5,15,1,1,"16:9",60.0,"59.94Hz/60Hz"],[6,1440,480,1716,525,27.0,38,124,114,-1,4,3,15,-1,1,"4:3",59.94,"59.94Hz/60Hz"],[7,1440,480,1716,525,27.0,38,124,114,-1,4,3,15,-1,1,"16:9",59.94,"59.94Hz/60Hz"],[8,1440,240,1716,263,27.0,38,124,114,-1,5,3,15,-1,0,"4:3",59.826,"59.94Hz/60Hz"],[9,1440,240,1716,263,27.0,38,124,114,-1,5,3,15,-1,0,"16:9",59.826,"59.94Hz/60Hz"],[10,2880,480,3432,525,54.0,76,248,228,-1,4,3,15,-1,1,"4:3",59.94,"59.94Hz/60Hz"],[11,2880,480,3432,525,54.0,76,248,228,-1,4,3,15,-1,1,"16:9",59.94,"59.94Hz/60Hz"],[12,2880,240,3432,263,54.0,76,248,228,-1,5,3,15,-1,0,"4:3",59.826,"59.94Hz/60Hz"],[13,2880,240,3432,263,54.0,76,248,228,-1,5,3,15,-1,0,"16:9",59.826,"59.94Hz/60Hz"],[14,1440,480,1716,525,54.0,32,124,120,-1,9,6,30,-1,0,"4:3",59.94,"59.94Hz/60Hz"],[15,1440,480,1716,525,54.0,32,124,120,-1,9,6,30,-1,0,"16:9",59.94,"59.94Hz/60Hz"],[16,1920,1080,2200,1125,148.5,88,44,148,1,4,5,36,1,0,"16:9",60.0,"59.94Hz/60Hz"],[17,720,576,864,625,27.0,12,64,68,-1,5,5,39,-1,0,"4:3",50.0,"50Hz"],[18,720,576,864,625,27.0,12,64,68,-1,5,5,39,-1,0,"16:9",50.0,"50Hz"],[19,1280,720,1980,750,74.25,440,40,220,1,5,5,20,1,0,"16:9",50.0,"50Hz"],[20,1920,1080,2640,1125,74.25,528,44,148,1,2,5,15,1,1,"16:9",50.0,"50Hz"],[21,1440,576,1728,625,27.0,24,126,138,-1,2,3,19,-1,1,"4:3",50.0,"50Hz"],[22,1440,576,1728,625,27.0,24,126,138,-1,2,3,19,-1,1,"16:9",50.0,"50Hz"],[23,1440,288,1728,314,27.0,24,126,138,-1,4,3,19,-1,0,"4:3",49.761,"50Hz"],[24,1440,288,1728,314,27.0,24,126,138,-1,4,3,19,-1,0,"16:9",49.761,"50Hz"],[25,2880,576,3456,625,54.0,48,252,276,-1,2,3,19,-1,1,"4:3",50.0,"50Hz"],[26,2880,576,3456,625,54.0,48,252,276,-1,2,3,19,-1,1,"16:9",50.0,"50Hz"],[27,2880,288,3456,314,54.0,48,252,276,-1,4,3,19,-1,0,"4:3",49.761,"50Hz"],[28,2880,288,3456,314,54.0,48,252,276,-1,4,3,19,-1,0,"16:9",49.761,"50Hz"],[29,1440,576,1728,625,54.0,24,128,136,-1,5,5,39,-1,0,"4:3",50.0,"50Hz"],[30,1440,576,1728,625,54.0,24,128,136,-1,5,5,39,-1,0,"16:9",50.0,"50Hz"],[31,1920,1080,2640,1125,148.5,528,44,148,1,4,5,36,1,0,"16:9",50.0,"50Hz"],[32,1920,1080,2750,1125,74.25,638,44,148,1,4,5,36,1,0,"16:9",24.0,"23.98Hz/24Hz"],[33,1920,1080,2640,1125,74.25,528,44,148,1,4,5,36,1,0,"16:9",25.0,"25Hz"],[34,1920,1080,2200,1125,74.25,88,44,148,1,4,5,36,1,0,"16:9",30.0,"29.97Hz/30Hz"],[35,2880,480,3432,525,108.0,64,248,240,-1,9,6,30,-1,0,"4:3",59.94,"59.94Hz/60Hz"],[36,2880,480,3432,525,108.0,64,248,240,-1,9,6,30,-1,0,"16:9",59.94,"59.94Hz/60Hz"],[37,2880,576,3456,625,108.0,48,256,272,-1,5,5,39,-1,0,"4:3",50.0,"50Hz"],[38,2880,576,3456,625,108.0,48,256,272,-1,5,5,39,-1,0,"16:9",50.0,"50Hz"],[39,1920,1080,2304,1250,72.0,32,168,184,1,23,5,57,-1,1,"16:9",50.0,"50Hz"],[40,1920,1080,2640,1125,148.5,528,44,148,1,2,5,15,1,1,"16:9",100.0,"100Hz"],[41,1280,720,1980,750,148.5,440,40,220,1,5,5,20,1,0,"16:9",100.0,"100Hz"],[42,720,576,864,625,54.0,12,64,68,-1,5,5,39,-1,0,"4:3",100.0,"100Hz"],[43,720,576,864,625,54.0,12,64,68,-1,5,5,39,-1,0,"16:9",100.0,"100Hz"],[44,1440,576,1728,625,54.0,24,126,138,-1,2,3,19,-1,1,"4:3",100.0,"100Hz"],[45,1440,576,1728,625,54.0,24,126,138,-1,2,3,19,-1,1,"16:9",100.0,"100Hz"],[46,1920,1080,2200,1125,148.5,88,44,148,1,2,5,15,1,1,"16:9",120.0,"119.88/120Hz"],[47,1280,720,1650,750,148.5,110,40,220,1,5,5,20,1,0,"16:9",120.0,"119.88/120Hz"],[48,720,480,858,525,54.0,16,62,60,-1,9,6,30,-1,0,"4:3",119.88,"119.88/120Hz"],[49,720,480,858,525,54.0,16,62,60,-1,9,6,30,-1,0,"16:9",119.88,"119.88/120Hz"],[50,1440,480,1716,525,54.0,38,124,114,-1,4,3,15,-1,1,"4:3",119.88,"119.88/120Hz"],[51,1440,480,1716,525,54.0,38,124,114,-1,4,3,15,-1,1,"16:9",119.88,"119.88/120Hz"],[52,720,576,864,625,108.0,12,64,68,-1,5,5,39,-1,0,"4:3",200.0,"200Hz"],[53,720,576,864,625,108.0,12,64,68,-1,5,5,39,-1,0,"16:9",200.0,"200Hz"],[54,1440,576,1728,625,108.0,24,126,138,-1,2,3,19,-1,1,"4:3",200.0,"200Hz"],[55,1440,576,1728,625,108.0,24,126,138,-1,2,3,19,-1,1,"16:9",200.0,"200Hz"],[56,720,480,858,525,108.0,16,62,60,-1,9,6,30,-1,0,"4:3",239.76,"239.76/240Hz"],[57,720,480,858,525,108.0,16,62,60,-1,9,6,30,-1,0,"16:9",239.76,"239.76/240Hz"],[58,1440,480,1716,525,108.0,38,124,114,-1,4,3,15,-1,1,"4:3",239.76,"239.76/240Hz"],[59,1440,480,1716,525,108.0,38,124,114,-1,4,3,15,-1,1,"16:9",239.76,"239.76/240Hz"],[60,1280,720,3300,750,59.4,1760,40,220,1,5,5,20,1,0,"16:9",24.0,"23.98Hz/24Hz"],[61,1280,720,3960,750,74.25,2420,40,220,1,5,5,20,1,0,"16:9",25.0,"25Hz"],[62,1280,720,3300,750,74.25,1760,40,220,1,5,5,20,1,0,"16:9",30.0,"29.97Hz/30Hz"],[63,1920,1080,2200,1125,297.0,88,44,148,1,4,5,36,1,0,"16:9",120.0,"119.88/120Hz"],[64,1920,1080,2640,1125,297.0,528,44,148,1,4,5,36,1,0,"16:9",100.0,"100Hz"],[65,1280,720,3300,750,59.4,1760,40,220,1,5,5,20,1,0,"64:27",24.0,"23.98Hz/24Hz"],[66,1280,720,3960,750,74.25,2420,40,220,1,5,5,20,1,0,"64:27",25.0,"25Hz"],[67,1280,720,3300,750,74.25,1760,40,220,1,5,5,20,1,0,"64:27",30.0,"29.97Hz/30Hz"],[68,1280,720,1980,750,74.25,440,40,220,1,5,5,20,1,0,"64:27",50.0,"50Hz"],[69,1280,720,1650,750,74.25,110,40,220,1,5,5,20,1,0,"64:27",60.0,"59.94Hz/60Hz"],[70,1280,720,1980,750,148.5,440,40,220,1,5,5,20,1,0,"64:27",100.0,"100Hz"],[71,1280,720,1650,750,148.5,110,40,220,1,5,5,20,1,0,"64:27",120.0,"119.88/120Hz"],[72,1920,1080,2750,1125,74.25,638,44,148,1,4,5,36,1,0,"64:27",24.0,"23.98Hz/24Hz"],[73,1920,1080,2640,1125,74.25,528,44,148,1,4,5,36,1,0,"64:27",25.0,"25Hz"],[74,1920,1080,2200,1125,74.25,88,44,148,1,4,5,36,1,0,"64:27",30.0,"29.97Hz/30Hz"],[75,1920,1080,2640,1125,148.5,528,44,148,1,4,5,36,1,0,"64:27",50.0,"50Hz"],[76,1920,1080,2200,1125,148.5,88,44,148,1,4,5,36,1,0,"64:27",60.0,"59.94Hz/60Hz"],[77,1920,1080,2640,1125,297.0,528,44,148,1,4,5,36,1,0,"64:27",100.0,"100Hz"],[78,1920,1080,2200,1125,297.0,88,44,148,1,4,5,36,1,0,"64:27",120.0,"119.88/120Hz"],[79,1680,720,3300,750,59.4,1360,40,220,1,5,5,20,1,0,"64:27",24.0,"23.98Hz/24Hz"],[80,1680,720,3168,750,59.4,1228,40,220,1,5,5,20,1,0,"64:27",25.0,"25Hz"],[81,1680,720,2640,750,59.4,700,40,220,1,5,5,20,1,0,"64:27",30.0,"29.97Hz/30Hz"],[82,1680,720,2200,750,82.5,260,40,220,1,5,5,20,1,0,"64:27",50.0,"50Hz"],[83,1680,720,2200,750,99.0,260,40,220,1,5,5,20,1,0,"64:27",60.0,"59.94Hz/60Hz"],[84,1680,720,2000,825,165.0,60,40,220,1,5,5,95,1,0,"64:27",100.0,"100Hz"],[85,1680,720,2000,825,198.0,60,40,220,1,5,5,95,1,0,"64:27",120.0,"119.88/120Hz"],[86,2560,1080,3750,1100,99.0,998,44,148,1,4,5,11,1,0,"64:27",24.0,"23.98Hz/24Hz"],[87,2560,1080,3200,1125,90.0,448,44,148,1,4,5,36,1,0,"64:27",25.0,"25Hz"],[88,2560,1080,3520,1125,118.8,768,44,148,1,4,5,36,1,0,"64:27",30.0,"29.97Hz/30Hz"],[89,2560,1080,3300,1125,185.625,548,44,148,1,4,5,36,1,0,"64:27",50.0,"50Hz"],[90,2560,1080,3000,1100,198.0,248,44,148,1,4,5,11,1,0,"64:27",60.0,"59.94Hz/60Hz"],[91,2560,1080,2970,1250,371.25,218,44,148,1,4,5,161,1,0,"64:27",100.0,"100Hz"],[92,2560,1080,3300,1250,495.0,548,44,148,1,4,5,161,1,0,"64:27",120.0,"119.88/120Hz"],[93,3840,2160,5500,2250,297.0,1276,88,296,1,8,10,72,1,0,"16:9",24.0,"23.98Hz/24Hz"],[94,3840,2160,5280,2250,297.0,1056,88,296,1,8,10,72,1,0,"16:9",25.0,"25Hz"],[95,3840,2160,4400,2250,297.0,176,88,296,1,8,10,72,1,0,"16:9",30.0,"29.97Hz/30Hz"],[96,3840,2160,5280,2250,594.0,1056,88,296,1,8,10,72,1,0,"16:9",50.0,"50Hz"],[97,3840,2160,4400,2250,594.0,176,88,296,1,8,10,72,1,0,"16:9",60.0,"59.94Hz/60Hz"],[98,4096,2160,5500,2250,297.0,1020,88,296,1,8,10,72,1,0,"256:135",24.0,"23.98Hz/24Hz"],[99,4096,2160,5280,2250,297.0,968,88,128,1,8,10,72,1,0,"256:135",25.0,"25Hz"],[100,4096,2160,4400,2250,297.0,88,88,128,1,8,10,72,1,0,"256:135",30.0,"29.97Hz/30Hz"],[101,4096,2160,5280,2250,594.0,968,88,128,1,8,10,72,1,0,"256:135",50.0,"50Hz"],[102,4096,2160,4400,2250,594.0,88,88,128,1,8,10,72,1,0,"256:135",60.0,"59.94Hz/60Hz"],[103,3840,2160,5500,2250,297.0,1276,88,296,1,8,10,72,1,0,"64:27",24.0,"23.98Hz/24Hz"],[104,3840,2160,5280,2250,297.0,1056,88,296,1,8,10,72,1,0,"64:27",25.0,"25Hz"],[105,3840,2160,4400,2250,297.0,176,88,296,1,8,10,72,1,0,"64:27",30.0,"29.97Hz/30Hz"],[106,3840,2160,5280,2250,594.0,1056,88,296,1,8,10,72,1,0,"64:27",50.0,"50Hz"],[107,3840,2160,4400,2250,594.0,176,88,296,1,8,10,72,1,0,"64:27",60.0,"59.94Hz/60Hz"],[108,1280,720,2500,750,90.0,960,40,220,1,5,5,20,1,0,"16:9",48.0,"47.95Hz/48Hz"],[109,1280,720,2500,750,90.0,960,40,220,1,5,5,20,1,0,"64:27",48.0,"47.95Hz/48Hz"],[110,1680,720,2750,750,99.0,810,40,220,1,5,5,20,1,0,"64:27",48.0,"47.95Hz/48Hz"],[111,1920,1080,2750,1125,148.5,638,44,148,1,4,5,36,1,0,"16:9",48.0,"47.95Hz/48Hz"],[112,1920,1080,2750,1125,148.5,638,44,148,1,4,5,36,1,0,"64:27",48.0,"47.95Hz/48Hz"],[113,2560,1080,3750,1100,198.0,998,44,148,1,4,5,11,1,0,"64:27",48.0,"47.95Hz/48Hz"],[114,3840,2160,5500,2250,594.0,1276,88,296,1,8,10,72,1,0,"16:9",48.0,"47.95Hz/48Hz"],[115,4096,2160,5500,2250,594.0,1020,88,296,1,8,10,72,1,0,"256:135",48.0,"47.95Hz/48Hz"],[116,3840,2160,5500,2250,594.0,1276,88,296,1,8,10,72,1,0,"64:27",48.0,"47.95Hz/48Hz"],[117,3840,2160,5280,2250,1188.0,1056,88,296,1,8,10,72,1,0,"16:9",100.0,"100Hz"],[118,3840,2160,4400,2250,1188.0,176,88,296,1,8,10,72,1,0,"16:9",120.0,"119.88/120Hz"],[119,3840,2160,5280,2250,1188.0,1056,88,296,1,8,10,72,1,0,"64:27",100.0,"100Hz"],[120,3840,2160,4400,2250,1188.0,176,88,296,1,8,10,72,1,0,"64:27",120.0,"119.88/120Hz"],[121,5120,2160,7500,2200,396.0,1996,88,296,1,8,10,22,1,0,"64:27",24.0,"23.98Hz/24Hz"],[122,5120,2160,7200,2200,396.0,1696,88,296,1,8,10,22,1,0,"64:27",25.0,"25Hz"],[123,5120,2160,6000,2200,396.0,664,88,128,1,8,10,22,1,0,"64:27",30.0,"29.97Hz/30Hz"],[124,5120,2160,6250,2475,742.5,746,88,296,1,8,10,297,1,0,"64:27",48.0,"47.95Hz/48Hz"],[125,5120,2160,6600,2250,742.5,1096,88,296,1,8,10,72,1,0,"64:27",50.0,"50Hz"],[126,5120,2160,5500,2250,742.5,164,88,128,1,8,10,72,1,0,"64:27",60.0,"59.94Hz/60Hz"],[127,5120,2160,6600,2250,1485.0,1096,88,296,1,8,10,72,1,0,"64:27",100.0,"100Hz"],[193,5120,2160,5500,2250,1485.0,164,88,128,1,8,10,72,1,0,"64:27",120.0,"119.88/120Hz"],[194,7680,4320,11000,4500,1188.0,2552,176,592,1,16,20,144,1,0,"16:9",24.0,"23.98Hz/24Hz"],[195,7680,4320,10800,4400,1188.0,2352,176,592,1,16,20,44,1,0,"16:9",25.0,"25Hz"],[196,7680,4320,9000,4400,1188.0,552,176,592,1,16,20,44,1,0,"16:9",30.0,"29.97Hz/30Hz"],[197,7680,4320,11000,4500,2376.0,2552,176,592,1,16,20,144,1,0,"16:9",48.0,"47.95Hz/48Hz"],[198,7680,4320,10800,4400,2376.0,2352,176,592,1,16,20,44,1,0,"16:9",50.0,"50Hz"],[199,7680,4320,9000,4400,2376.0,552,176,592,1,16,20,44,1,0,"16:9",60.0,"59.94Hz/60Hz"],[200,7680,4320,10560,4500,4752.0,2112,176,592,1,16,20,144,1,0,"16:9",100.0,"100Hz"],[201,7680,4320,8800,4500,4752.0,352,176,592,1,16,20,144,1,0,"16:9",120.0,"119.88/120Hz"],[202,7680,4320,11000,4500,1188.0,2552,176,592,1,16,20,144,1,0,"64:27",24.0,"23.98Hz/24Hz"],[203,7680,4320,10800,4400,1188.0,2352,176,592,1,16,20,44,1,0,"64:27",25.0,"25Hz"],[204,7680,4320,9000,4400,1188.0,552,176,592,1,16,20,44,1,0,"64:27",30.0,"29.97Hz/30Hz"],[205,7680,4320,11000,4500,2376.0,2552,176,592,1,16,20,144,1,0,"64:27",48.0,"47.95Hz/48Hz"],[206,7680,4320,10800,4400,2376.0,2352,176,592,1,16,20,44,1,0,"64:27",50.0,"50Hz"],[207,7680,4320,9000,4400,2376.0,552,176,592,1,16,20,44,1,0,"64:27",60.0,"59.94Hz/60Hz"],[208,7680,4320,10560,4500,4752.0,2112,176,592,1,16,20,144,1,0,"64:27",100.0,"100Hz"],[209,7680,4320,8800,4500,4752.0,352,176,592,1,16,20,144,1,0,"64:27",120.0,"119.88/120Hz"],[210,10240,4320,12500,4950,1485.0,1492,176,592,1,16,20,594,1,0,"64:27",24.0,"23.98Hz/24Hz"],[211,10240,4320,13500,4400,1485.0,2492,176,592,1,16,20,44,1,0,"64:27",25.0,"25Hz"],[212,10240,4320,11000,4500,1485.0,288,176,296,1,16,20,144,1,0,"64:27",30.0,"29.97Hz/30Hz"],[213,10240,4320,12500,4950,2970.0,1492,176,592,1,16,20,594,1,0,"64:27",48.0,"47.95Hz/48Hz"],[214,10240,4320,13500,4400,2970.0,2492,176,592,1,16,20,44,1,0,"64:27",50.0,"50Hz"],[215,10240,4320,11000,4500,2970.0,288,176,296,1,16,20,144,1,0,"64:27",60.0,"59.94Hz/60Hz"],[216,10240,4320,13200,4500,5940.0,2192,176,592,1,16,20,144,1,0,"64:27",100.0,"100Hz"],[217,10240,4320,11000,4500,5940.0,288,176,296,1,16,20,144,1,0,"64:27",120.0,"119.88/120Hz"],[218,4096,2160,5280,2250,1188.0,800,88,296,1,8,10,72,1,0,"256:135",100.0,"100Hz"],[219,4096,2160,4400,2250,1188.0,88,88,128,1,8,10,72,1,0,"256:135",120.0,"119.88/120Hz"]];
@@ -158,7 +339,7 @@ function parseQuery(s){
   t=t.replace(/(\d{3,5}x\d{3,5})\s+(\d+(?:\.\d+)?)$/,"$1@$2");
   t=t.replace(/(\d{3,5}[pi]|\d+k[pi]?)\s+(\d+(?:\.\d+)?)$/,"$1@$2");
   t=t.replace(/\s+/g,"");
-  if(!t) return {error:"请输入分辨率或 VIC"};
+  if(!t) return {error:T("err_empty")};
   var m=t.match(/^vic-?(\d{1,3})$/);
   if(m) return {vic:parseInt(m[1],10)};
   m=t.match(/^(\d{1,3})$/);            // 单个数字按 VIC 编号查表，查不到由调用方报错
@@ -191,7 +372,7 @@ function parseQuery(s){
   if(m){
     return {w:+m[1],h:+m[2],vf:m[4]?parseFloat(m[4]):null,inter:m[3]==="i",rb:rb};
   }
-  return {error:"看不懂「"+s+"」，试试 3840x2160p60、4K60、1080p59.94、VIC 97"};
+  return {error:tr("err_parse",{s:s})};
 }
 
 /* ---- 查表 ---- */
@@ -317,29 +498,29 @@ function fmt(x,d){return x==null?"—":(Math.round(x*Math.pow(10,d))/Math.pow(10
 function num(x){return x==null?"—":String(+(+x).toFixed(3));}
 
 var CUR=null;
-function pol(p){return p>0?"正":(p<0?"负":"—");}
+function pol(p){return p>0?T("pol_pos"):(p<0?T("pol_neg"):"—");}
 function polEn(p){return p>0?"Positive":(p<0?"Negative":"unknown");}
 
 function renderTable(t){
   var d=derived(t);
   $("tH").innerHTML=
-    "<tr><th style='text-align:left'>水平</th><th>像素</th></tr>"+
-    "<tr><td>有效 (Active)</td><td>"+t.w+"</td></tr>"+
-    "<tr><td>前肩 (Front Porch)</td><td>"+t.hf+"</td></tr>"+
-    "<tr><td>同步 (Sync)</td><td>"+t.hs+"</td></tr>"+
-    "<tr><td>后肩 (Back Porch)</td><td>"+t.hb+"</td></tr>"+
-    "<tr><td>消隐 (Blank)</td><td>"+d.hb+"</td></tr>"+
-    "<tr class='tot'><td>总计 (Total)</td><td>"+t.ht+"</td></tr>"+
-    "<tr><td>同步极性</td><td class='hint'>"+pol(t.hp)+"</td></tr>";
+    "<tr><th style='text-align:left'>"+T("th_h")+"</th><th>"+T("th_h_px")+"</th></tr>"+
+    "<tr><td>"+T("row_active")+"</td><td>"+t.w+"</td></tr>"+
+    "<tr><td>"+T("row_fporch")+"</td><td>"+t.hf+"</td></tr>"+
+    "<tr><td>"+T("row_sync")+"</td><td>"+t.hs+"</td></tr>"+
+    "<tr><td>"+T("row_bporch")+"</td><td>"+t.hb+"</td></tr>"+
+    "<tr><td>"+T("row_blank")+"</td><td>"+d.hb+"</td></tr>"+
+    "<tr class='tot'><td>"+T("row_total")+"</td><td>"+t.ht+"</td></tr>"+
+    "<tr><td>"+T("row_pol")+"</td><td class='hint'>"+pol(t.hp)+"</td></tr>";
   $("tV").innerHTML=
-    "<tr><th style='text-align:left'>垂直</th><th>行</th></tr>"+
-    "<tr><td>有效 (Active)</td><td>"+t.h+"</td></tr>"+
-    "<tr><td>前肩 (Front Porch)</td><td>"+t.vf+"</td></tr>"+
-    "<tr><td>同步 (Sync)</td><td>"+t.vs+"</td></tr>"+
-    "<tr><td>后肩 (Back Porch)</td><td>"+t.vb+"</td></tr>"+
-    "<tr><td>消隐 (Blank)</td><td>"+Math.round(d.vb)+"</td></tr>"+
-    "<tr class='tot'><td>总计 (Total)</td><td>"+t.vt+"</td></tr>"+
-    "<tr><td>同步极性</td><td class='hint'>"+pol(t.vp)+"</td></tr>";
+    "<tr><th style='text-align:left'>"+T("th_v")+"</th><th>"+T("th_v_line")+"</th></tr>"+
+    "<tr><td>"+T("row_active")+"</td><td>"+t.h+"</td></tr>"+
+    "<tr><td>"+T("row_fporch")+"</td><td>"+t.vf+"</td></tr>"+
+    "<tr><td>"+T("row_sync")+"</td><td>"+t.vs+"</td></tr>"+
+    "<tr><td>"+T("row_bporch")+"</td><td>"+t.vb+"</td></tr>"+
+    "<tr><td>"+T("row_blank")+"</td><td>"+Math.round(d.vb)+"</td></tr>"+
+    "<tr class='tot'><td>"+T("row_total")+"</td><td>"+t.vt+"</td></tr>"+
+    "<tr><td>"+T("row_pol")+"</td><td class='hint'>"+pol(t.vp)+"</td></tr>";
 }
 
 
@@ -383,14 +564,14 @@ function dpAll(need){
   var out=[], LN=[4,2,1];
   for(var i=0;i<3;i++){
     var r=minDpRate(need,LN[i]);
-    if(r)out.push(LN[i]+" lane 至少 "+num(r.r)+" Gbps（"+r.n+"）");
+    if(r)out.push(tr("dp_lane_min",{n:LN[i],r:num(r.r),rate:r.n}));
   }
-  return out.length?("DP "+out.join("，")):"DP 超出所有规格";
+  return out.length?("DP "+out.join(T("sep_cn"))):T("dp_over");
 }
 function renderBandwidth(t){
   var d=derived(t), pclk=t.pc, S=linkSpecs();
-  var rows="<tr><th style='text-align:left'>像素格式</th><th>bpp</th><th>所需 Gbit/s</th>"+
-    "<th>最小 HDMI 规格</th>"+
+  var rows="<tr><th style='text-align:left'>"+T("th_fmt")+"</th><th>"+T("th_bpp")+"</th><th>"+T("th_need")+"</th>"+
+    "<th>"+T("th_min_hdmi")+"</th>"+
     "<th style='position:relative'><span style='position:absolute;left:8px'>DP</span>4 lane</th>"+
     "<th>2 lane</th><th>1 lane</th></tr>";
   for(var i=0;i<FMTS.length;i++){
@@ -407,7 +588,7 @@ function renderBandwidth(t){
   }
   $("tNeed").innerHTML=rows;
 
-  var hs="<tr><th style='text-align:left'>HDMI 规格</th><th>总带宽</th><th>有效载荷</th></tr>";
+  var hs="<tr><th style='text-align:left'>"+T("th_hdmi_spec")+"</th><th>"+T("th_total_bw")+"</th><th>"+T("th_payload")+"</th></tr>";
   for(var a=0;a<S.dh.length;a++){var s=S.dh[a];
     hs+="<tr><td>"+s.n+"</td><td>"+fmt(s.t,2)+" G</td><td>"+fmt(s.e,2)+" G</td></tr>";}
   $("tHdmi").innerHTML=hs;
@@ -426,11 +607,11 @@ function renderBandwidth(t){
   var n8=pclk*24/1000, n12=pclk*36/1000;
   var h8=minSpec(S.dh,n8), h12=minSpec(S.dh,n12);
   var d8=minDpRate(n8,4), d12=minDpRate(n12,4);
-  $("bwHint").textContent="— 像素时钟 "+fmt(pclk,2)+" MHz";
+  $("bwHint").textContent=tr("bw_hint",{v:fmt(pclk,2)});
   $("bwConc").innerHTML=
-    "<div>8 bpc RGB 需 <b>"+fmt(n8,2)+" Gbit/s</b> → HDMI 至少 <b>"+(h8?h8.n+"（"+num(h8.t)+" Gbps）":"超出所有规格")+"</b>，"+dpAll(n8)+"</div>"+
-    "<div>12 bpc RGB 需 <b>"+fmt(n12,2)+" Gbit/s</b> → HDMI 至少 <b>"+(h12?h12.n+"（"+num(h12.t)+" Gbps）":"超出所有规格")+"</b>，"+dpAll(n12)+"</div>"+
-    "<div class='hint' style='margin-top:2px'>判定用有效载荷（TMDS 8b/10b、FRL 16b/18b、DP 8b/10b / 128b/132b），展示用总带宽</div>";
+    "<div>"+tr("conc_8",{v:fmt(n8,2),h:h8?tr("h_val",{n:h8.n,v:num(h8.t)}):T("h_over"),dp:dpAll(n8)})+"</div>"+
+    "<div>"+tr("conc_12",{v:fmt(n12,2),h:h12?tr("h_val",{n:h12.n,v:num(h12.t)}):T("h_over"),dp:dpAll(n12)})+"</div>"+
+    "<div class='hint' style='margin-top:2px'>"+T("conc_hint")+"</div>";
 }
 
 function render(box,src,label,q,fallback){
@@ -441,10 +622,10 @@ function render(box,src,label,q,fallback){
     if(ratio>0.0005){
       if(ratio<0.05&&NTSC_RE.test(t.rd||"")){   // 59/29/23 这类整数输入 -> 按 NTSC 系数值
         eff=t.pc*1000/1001;
-        note="输入 "+num(q.vf)+" Hz 按 NTSC 系 "+fmt(vstd*1000/1001,3)+" Hz 计算（标准表列 "+fmt(t.pc,3)+" MHz）";
+        note=tr("note_ntsc",{v:num(q.vf),e:fmt(vstd*1000/1001,3),pc:fmt(t.pc,3)});
       }else{
         eff=t.pc*q.vf/vstd;
-        note="按输入 "+fmt(q.vf,3)+" Hz 重算（标准表列 "+fmt(t.pc,3)+" MHz，为标称值）";
+        note=tr("note_recalc",{v:fmt(q.vf,3),pc:fmt(t.pc,3)});
       }
     }
   }
@@ -462,9 +643,9 @@ function render(box,src,label,q,fallback){
   renderTable(t);
   renderBandwidth(t);
   var mh="";
-  if(src==="CEA-861"){mh="已匹配 CEA-861 VIC "+t.id+"（"+t.w+"×"+t.h+(t.i?"i":"p")+"）";}
-  else if(src==="VESA DMT"){mh="已匹配 VESA DMT ID "+t.id+"（"+t.w+"×"+t.h+"）";}
-  else if(fallback){mh="标准表无此模式 · 按 VESA "+t.id+" 公式计算";}
+  if(src==="CEA-861"){mh=tr("match_cea",{id:t.id,w:t.w,h:t.h,pi:t.i?"i":"p"});}
+  else if(src==="VESA DMT"){mh=tr("match_dmt",{id:t.id,w:t.w,h:t.h});}
+  else if(fallback){mh=tr("match_cvt_fb",{id:t.id});}
   else{mh=label;}
   var mhFull=mh+(CUR.note?("　· "+CUR.note):"");
   $("matchHint").textContent=mhFull;$("matchHint").title=mhFull;
@@ -487,14 +668,14 @@ function render(box,src,label,q,fallback){
 function boxHtml(t,src){
   var std=src==="CEA-861"?("CEA-861 VIC "+t.id):
     (src==="VESA DMT"?("VESA DMT ID "+t.id):
-    (src==="VESA CVT"?("VESA "+t.id+" 公式计算"):"自定义"));
+    (src==="VESA CVT"?tr("std_cvt",{id:t.id}):T("std_custom")));
   return "<dl class='kv'>"+
-    "<dt>标准来源</dt><dd>"+std+"</dd>"+
-    "<dt>分辨率 / 扫描</dt><dd>"+t.w+" × "+t.h+" "+(t.i?"隔行":"逐行")+"</dd>"+
-    "<dt>像素时钟</dt><dd>"+fmt(t.pc,3)+" MHz"+
-      (CUR&&CUR.base&&Math.abs(CUR.base.pc-t.pc)>0.0005?("　<span class='hint'>（标准表列 "+fmt(CUR.base.pc,3)+" MHz）</span>"):"")+"</dd>"+
+    "<dt>"+T("dl_std")+"</dt><dd>"+std+"</dd>"+
+    "<dt>"+T("dl_res")+"</dt><dd>"+t.w+" × "+t.h+" "+(t.i?T("interlace"):T("progressive"))+"</dd>"+
+    "<dt>"+T("dl_pclk")+"</dt><dd>"+fmt(t.pc,3)+" MHz"+
+      (CUR&&CUR.base&&Math.abs(CUR.base.pc-t.pc)>0.0005?("<span class='hint'>"+tr("std_table_col",{v:fmt(CUR.base.pc,3)})+"</span>"):"")+"</dd>"+
     "<dt>H Total × V Total</dt><dd>"+t.ht+" × "+t.vt+"</dd>"+
-    "<dt>宽高比</dt><dd>"+(t.x||"见标准表")+"</dd>"+
+    "<dt>"+T("dl_ratio")+"</dt><dd>"+(t.x||T("dl_ratio_std"))+"</dd>"+
     "</dl>";
 }
 
@@ -512,15 +693,15 @@ function run(){
   if(q.error){$("msg").innerHTML="<span class='bad'>"+q.error+"</span>";return;}
   if(q.vic!=null){
     var v=findVic(q);
-    if(!v){$("msg").innerHTML="<span class='bad'>VIC "+q.vic+" 不在 CEA-861 表里（1–219）</span>";return;}
+    if(!v){$("msg").innerHTML="<span class='bad'>"+tr("vic_not_found",{v:q.vic})+"</span>";return;}
     render(v,"CEA-861","CEA-861 VIC "+v.id,q);
     return;
   }
   if(q.w&&q.h){
     if(q.rb===0||q.rb===1||q.rb===2||q.rb===3){          // 显式 cvt / cvt-rb → 强制按公式算，不查标准表
       var tq=cvtMode(q.w,q.h,q.vf||60,{rb:q.rb,inter:q.inter});
-      render(tq,"VESA CVT",tq.id+" 计算",q);
-      $("msg").innerHTML="<span class='hint'>已按指定方式用 VESA "+tq.id+" 公式计算（不查标准表）。</span>";
+      render(tq,"VESA CVT",tr("lbl_calc",{id:tq.id}),q);
+      $("msg").innerHTML="<span class='hint'>"+tr("msg_cvt_forced",{id:tq.id})+"</span>";
       return;
     }
     var vv=findVic(q);
@@ -528,7 +709,7 @@ function run(){
     var dd=findDmt(q);
     if(dd){
       if(String(dd.id).indexOf("CVT")===0){
-        render(dd,"VESA CVT","VESA DMT "+dd.w+"×"+dd.h+"（"+(dd.id==="CVT-RB"?"CVT-RB":"CVT")+" 现算）",q);
+        render(dd,"VESA CVT",tr("msg_dmt_cvt",{w:dd.w,h:dd.h,mode:dd.id==="CVT-RB"?"CVT-RB":"CVT"}),q);
       }else{
         render(dd,"VESA DMT","VESA DMT ID "+dd.id,q);
       }
@@ -538,8 +719,8 @@ function run(){
     // 标准表都没有 → 按 VESA CVT 公式现算（默认 Reduced Blanking）
     var useRb = (q.rb===null||q.rb===undefined) ? 2 : q.rb;
     var tc=cvtMode(q.w,q.h,q.vf||60,{rb:useRb,inter:q.inter});
-    render(tc,"VESA CVT",tc.id+" 计算",q,true);
-    $("msg").innerHTML="<span class='hint'>CEA-861 与 VESA DMT 表里都没有 "+q.w+"×"+q.h+(q.vf?("@"+q.vf+"Hz"):"")+"，已按 VESA "+tc.id+" 公式现算。</span>";
+    render(tc,"VESA CVT",tr("lbl_calc",{id:tc.id}),q,true);
+    $("msg").innerHTML="<span class='hint'>"+tr("msg_no_std",{res:q.w+"×"+q.h+(q.vf?("@"+q.vf+"Hz"):""),id:tc.id})+"</span>";
     return;
   }
 }
@@ -553,7 +734,7 @@ function setCvt(v){
   var q=parseQuery($("q").value);
   if(!q.w)return;
   var t=cvtMode(q.w,q.h,q.vf||60,{rb:v,inter:q.inter});
-  render(t,"VESA CVT",t.id+" 计算",q);
+  render(t,"VESA CVT",tr("lbl_calc",{id:t.id}),q);
 }
 function toggleCvt(){setCvt(2);}
 
@@ -591,7 +772,7 @@ function copyText(kind){
   }
   fb(txt,function(ok){
     var m=$("msg");
-    m.innerHTML=ok?"<span style='color:var(--ok)'>已复制</span>":"<span class='bad'>复制失败，请手动选中</span>";
+    m.innerHTML=ok?"<span style='color:var(--ok)'>"+T("copy_ok")+"</span>":"<span class='bad'>"+T("copy_fail")+"</span>";
     setTimeout(function(){m.innerHTML="";},1400);
   });
 }
